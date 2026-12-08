@@ -53,6 +53,7 @@ if (top) {
       <span class="voce voce-backup">Progressi</span>
       <button type="button" data-a="salva">⬇ Salva backup</button>
       <button type="button" data-a="carica">⬆ Carica backup</button>
+      <button type="button" data-a="computer" hidden>📥 Prendi i progressi dal computer</button>
       <input type="file" accept=".json,application/json" hidden>
     </div>`;
   const btn = box.querySelector('.backup-btn');
@@ -62,6 +63,12 @@ if (top) {
   btn.addEventListener('click', () => apri(menu.hidden));
   menu.querySelector('[data-a="salva"]').addEventListener('click', () => { apri(false); salvaBackup(); });
   menu.querySelector('[data-a="carica"]').addEventListener('click', () => { apri(false); input.click(); });
+  // solo nell'app pubblicata per il telefono: riprende i progressi pubblicati dal computer
+  const bc = menu.querySelector('[data-a="computer"]');
+  if (window.prendiProgressi) {
+    bc.hidden = false;
+    bc.addEventListener('click', () => { apri(false); if (confirm('Prendere i progressi pubblicati dal computer? Quelli che hai fatto sul telefono verranno sostituiti.')) window.prendiProgressi(); });
+  }
   const bs = menu.querySelector('[data-a="suoni"]');
   const scriviSuoni = () => { bs.textContent = suoniAttivi() ? '🔊 Suoni: accesi' : '🔇 Suoni: spenti'; };
   scriviSuoni();

@@ -294,3 +294,5 @@ html { scrollbar-gutter: stable; }
 cg-board square.current-premove { background-color: rgba(30, 136, 229, .55); }
 cg-board square.premove-dest { background: radial-gradient(rgba(30, 136, 229, .55) 19%, rgba(0, 0, 0, 0) 20%); }
 cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, transparent 79%, rgba(30, 136, 229, .5) 80%); }
+
+.backup-menu button[hidden] { display: none; }
