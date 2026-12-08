@@ -1,0 +1,21 @@
+﻿{
+    "name":  "scacchi-aperture",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "server.js",
+    "scripts":  {
+                    "start":  "node server.js",
+                    "verifica":  "node tools/verifica.mjs"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "dependencies":  {
+                         "chess.js":  "^1.4.0",
+                         "chessground":  "^9.2.1",
+                         "stockfish":  "^19.0.1"
+                     },
+    "type":  "module"
+}

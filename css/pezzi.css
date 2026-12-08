@@ -1,0 +1,17 @@
+/* Pezzi. Predefiniti: i classici (cburnett, dal CSS di chessground) con un po' di ombra.
+   "Cicciotti" (originali, effetto 3D) se scelti nell'intestazione. Si rigenerano con: node tools/genera-pezzi.mjs */
+/* classici: come su lichess, senza ombre né aloni */
+
+html.pezzi-cicciotti .cg-wrap piece.rook.white { background-image: url('../assets/pezzi/cicciotti/wR.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.king.white { background-image: url('../assets/pezzi/cicciotti/wK.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.queen.white { background-image: url('../assets/pezzi/cicciotti/wQ.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.knight.white { background-image: url('../assets/pezzi/cicciotti/wN.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.bishop.white { background-image: url('../assets/pezzi/cicciotti/wB.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.pawn.white { background-image: url('../assets/pezzi/cicciotti/wP.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.rook.black { background-image: url('../assets/pezzi/cicciotti/bR.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.king.black { background-image: url('../assets/pezzi/cicciotti/bK.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.queen.black { background-image: url('../assets/pezzi/cicciotti/bQ.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.knight.black { background-image: url('../assets/pezzi/cicciotti/bN.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.bishop.black { background-image: url('../assets/pezzi/cicciotti/bB.svg'); }
+html.pezzi-cicciotti .cg-wrap piece.pawn.black { background-image: url('../assets/pezzi/cicciotti/bP.svg'); }
+

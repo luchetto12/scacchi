@@ -1,0 +1,75 @@
+// Backup dei progressi: tutto ciò che l'app salva nel browser (chiavi "scacchi-…")
+// finisce in un file .json che puoi tenere sul computer e ricaricare quando vuoi.
+
+import { suoniAttivi, impostaSuoni, suona } from './suoni.js';
+
+const PREFISSO = 'scacchi-';
+
+function salvaBackup() {
+  const dati = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith(PREFISSO)) dati[k] = localStorage.getItem(k);
+  }
+  const file = { app: 'scacchi-aperture', versione: 1, data: new Date().toISOString(), dati };
+  const blob = new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `scacchi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function caricaBackup(file) {
+  let f;
+  try { f = JSON.parse(await file.text()); } catch { alert('Questo file non è un backup valido.'); return; }
+  if (f?.app !== 'scacchi-aperture' || typeof f.dati !== 'object') { alert('Questo file non è un backup dell\'app.'); return; }
+  const quando = f.data ? new Date(f.data).toLocaleString('it-IT') : 'data sconosciuta';
+  if (!confirm(`Caricare il backup del ${quando}?\nI progressi attuali verranno sostituiti.`)) return;
+  // copia di sicurezza: se il backup non entra nel browser, rimetto tutto com'era
+  const prima = {};
+  for (const k of Object.keys(localStorage)) if (k.startsWith(PREFISSO)) { prima[k] = localStorage.getItem(k); localStorage.removeItem(k); }
+  try {
+    for (const [k, v] of Object.entries(f.dati)) if (k.startsWith(PREFISSO) && typeof v === 'string') localStorage.setItem(k, v);
+  } catch {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(PREFISSO)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(prima)) localStorage.setItem(k, v);
+    alert('Il backup è troppo grande per il browser: non ho cambiato niente.');
+    return;
+  }
+  location.reload();
+}
+
+// pulsante nell'intestazione con un piccolo menu
+const top = document.querySelector('.top');
+if (top) {
+  const box = document.createElement('div');
+  box.className = 'backup';
+  box.innerHTML = `
+    <button type="button" class="backup-btn" aria-haspopup="true" aria-expanded="false" aria-label="Impostazioni" title="Impostazioni: pezzi e backup dei progressi">⚙</button>
+    <div class="backup-menu" hidden>
+      <span class="voce">Pezzi</span>
+      <button type="button" data-a="suoni"></button>
+      <span class="voce voce-backup">Progressi</span>
+      <button type="button" data-a="salva">⬇ Salva backup</button>
+      <button type="button" data-a="carica">⬆ Carica backup</button>
+      <input type="file" accept=".json,application/json" hidden>
+    </div>`;
+  const btn = box.querySelector('.backup-btn');
+  const menu = box.querySelector('.backup-menu');
+  const input = box.querySelector('input');
+  const apri = (si) => { menu.hidden = !si; btn.setAttribute('aria-expanded', si); };
+  btn.addEventListener('click', () => apri(menu.hidden));
+  menu.querySelector('[data-a="salva"]').addEventListener('click', () => { apri(false); salvaBackup(); });
+  menu.querySelector('[data-a="carica"]').addEventListener('click', () => { apri(false); input.click(); });
+  const bs = menu.querySelector('[data-a="suoni"]');
+  const scriviSuoni = () => { bs.textContent = suoniAttivi() ? '🔊 Suoni: accesi' : '🔇 Suoni: spenti'; };
+  scriviSuoni();
+  bs.addEventListener('click', () => { impostaSuoni(!suoniAttivi()); scriviSuoni(); suona('mossa'); });
+  input.addEventListener('change', () => { if (input.files[0]) caricaBackup(input.files[0]); input.value = ''; });
+  document.addEventListener('click', (e) => { if (!box.contains(e.target)) apri(false); });
+  // la scelta dei pezzi (creata da stile.js) sta dentro questo menu, così l'intestazione resta su una riga
+  const pezzi = document.querySelector('.scelta-pezzi');
+  if (pezzi) menu.querySelector('.voce').after(pezzi); else menu.querySelector('.voce').remove();
+  top.append(box);
+}

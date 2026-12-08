@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · I miei errori</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/errori.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="top">
+    <h1>♞ I miei errori</h1>
+    <nav class="menu">
+      <a href="index.html">Aperture</a>
+      <a href="sfida.html">Sfida</a>
+      <a href="revisione.html">Revisione partita</a>
+      <a href="errori.html" class="attivo">I miei errori</a>
+      <a href="allena.html">Allenamento</a>
+    </nav>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="linee tipi" aria-label="Tipi di errore">
+      <div class="sync" id="sync">
+        <span class="sync-testo" id="sync-testo">…</span>
+        <button id="btn-sync" hidden>▶ Analizza</button>
+      </div>
+      <label class="solo-gravi" title="Errori grossi, in posizioni dove la partita era ancora da giocare. Togli la spunta per vedere anche gli errori piccoli.">
+        <input type="checkbox" id="solo-gravi" checked>
+        <span>Solo quelli che fanno perdere<small id="solo-gravi-n"></small></span>
+      </label>
+      <h3>I tuoi errori per tipo</h3>
+      <div id="tipi"></div>
+      <p class="tipi-nota">Clicca un tipo per allenarti solo su quello.</p>
+    </aside>
+
+    <section class="centro">
+      <div class="tavolo">
+        <div class="evalbar" id="evalbar" title="Valutazione di Stockfish">
+          <div class="evalbar-bianco" id="evalbar-bianco"></div>
+          <div class="evalbar-meta"></div>
+          <span class="evalbar-num" id="evalbar-num">0.0</span>
+        </div>
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
+      </div>
+      <div class="sotto-tavolo">
+        <span class="libero-azioni" id="libero-azioni" hidden>
+          <button id="btn-lib-indietro" title="Annulla l'ultima mossa (freccia sinistra)">← Indietro</button>
+          <button id="btn-lib-ricomincia" title="Torna alla posizione dell'esercizio">↺ Posizione dell'esercizio</button>
+        </span>
+        <button id="btn-prossimo" class="primario" title="Scorciatoia: N o Invio">Prossimo errore →</button>
+        <div class="motore" id="motore">Stockfish: avvio…</div>
+      </div>
+    </section>
+
+    <section class="pannello">
+      <div class="es-info" id="es-info"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="libero" id="libero" hidden>
+        <div class="libero-testa">
+          <span>🔀 Gioca da qui: muovi tu entrambi i colori · <span id="libero-stato"></span></span>
+        </div>
+        <ol class="libero-mosse" id="libero-mosse"></ol>
+        <p class="libero-aiuto">La freccia azzurra è la mossa migliore di Stockfish per chi deve muovere: si aggiorna mentre ragiona.</p>
+      </div>
+      <div class="azioni">
+        <button id="btn-soluzione" title="Scorciatoia: H">💡 Mostra la soluzione</button>
+        <button id="btn-partita" title="Apri la revisione in questo punto">🔍 Vedi nella partita</button>
+        <button id="btn-elimina" class="elimina-es" title="Toglilo dagli esercizi (per esempio se era una partita strana)">🗑 Togli questo esercizio</button>
+      </div>
+      <p class="aiuto">H = soluzione · N / Invio = prossimo</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/errori.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+</body>
+</html>

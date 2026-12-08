@@ -1,0 +1,296 @@
+:root {
+  --bg: #161512;
+  --bg2: #262421;
+  --bg3: #302e2b;
+  --testo: #bababa;
+  --testo-forte: #e6e6e6;
+  --muto: #8b8986;
+  --verde: #629924;
+  --verde-chiaro: #7fb03d;
+  --rosso: #cc3333;
+  --blu: #3692e7;
+  --giallo: #d59120;
+  --raggio: 6px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--testo);
+  font: 15px/1.45 "Noto Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: var(--testo-forte);
+  background: var(--bg3);
+  border: 1px solid #44413c;
+  border-radius: var(--raggio);
+  padding: .55em .9em;
+  cursor: pointer;
+}
+button:hover { background: #3b3936; }
+button:focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; }
+button.primario { background: var(--verde); border-color: var(--verde); color: #fff; }
+button.primario:hover { background: var(--verde-chiaro); }
+
+/* ── Header ───────────────────────────── */
+.top {
+  display: flex; align-items: baseline; gap: 1rem;
+  padding: .7rem 1.2rem;
+  border-bottom: 1px solid #2c2a27;
+}
+.top h1 { margin: 0; font-size: 1.25rem; color: var(--testo-forte); font-weight: 600; }
+.apertura { color: var(--muto); }
+.stats { margin-left: auto; display: flex; gap: 1.1rem; font-size: .9rem; }
+.stats b { color: var(--testo-forte); font-variant-numeric: tabular-nums; }
+
+/* ── Layout ───────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, auto) 400px;
+  gap: 1.2rem;
+  padding: 1.2rem;
+  justify-content: center;
+  align-items: start;
+}
+
+/* ── Lista linee ──────────────────────── */
+.linee {
+  background: var(--bg2);
+  border-radius: var(--raggio);
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: .4rem 0;
+  font-size: .87rem;
+}
+.linee h3 {
+  margin: .7rem .9rem .25rem;
+  font-size: .75rem; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muto); font-weight: 600;
+}
+.linee button {
+  display: flex; align-items: center; gap: .55rem;
+  width: 100%; text-align: left;
+  background: none; border: 0; border-radius: 0;
+  padding: .32rem .9rem; color: var(--testo);
+}
+.linee button:hover { background: var(--bg3); }
+.linee button.attiva { background: #3a3835; color: var(--testo-forte); }
+.linee .num { width: 1.4rem; text-align: right; color: var(--muto); font-size: .78rem; font-variant-numeric: tabular-nums; flex: none; }
+.linee .testo { display: flex; flex-direction: column; line-height: 1.25; }
+.linee .testo small { color: var(--muto); font-size: .72rem; }
+.pallino { width: .6rem; height: .6rem; border-radius: 50%; flex: none; background: #55524d; }
+.pallino.nuova { background: transparent; border: 1.5px solid #77736c; }
+.pallino.ripasso { background: var(--giallo); }
+.pallino.lv1, .pallino.lv2 { background: #8ca86a; }
+.pallino.lv3, .pallino.lv4 { background: var(--verde); }
+.pallino.lv5, .pallino.lv6 { background: var(--blu); }
+
+/* ── Scacchiera + barra ───────────────── */
+.centro { display: flex; flex-direction: column; gap: .5rem; }
+.tavolo { display: flex; gap: 8px; }
+.board-wrap { width: min(640px, calc(100vh - 200px), calc(100vw - 760px)); min-width: 320px; }
+#board { width: 100%; aspect-ratio: 1 / 1; height: auto; }
+
+.evalbar {
+  position: relative;
+  width: 22px;
+  background: #403d39;
+  border-radius: 3px;
+  overflow: hidden;
+  flex: none;
+}
+.evalbar-bianco {
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 50%;
+  background: #f0f0f0;
+  transition: height .6s ease;
+}
+.evalbar.nero-sotto .evalbar-bianco { top: 0; bottom: auto; }
+.evalbar.bianco-sotto .evalbar-bianco { top: auto; bottom: 0; }
+.evalbar-meta { position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(214, 79, 0, .6); }
+.evalbar-num {
+  position: absolute; left: 0; right: 0;
+  text-align: center; font-size: 10px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.evalbar-num.basso { bottom: 3px; }
+.evalbar-num.alto { top: 3px; }
+.evalbar-num.su-bianco { color: #403d39; }
+.evalbar-num.su-nero { color: #f0f0f0; }
+
+.sotto-tavolo { display: flex; align-items: center; gap: 1rem; padding-left: 30px; }
+.sotto-tavolo button { padding: .45em 1.1em; }
+.modo { padding: .4em .9em; border-radius: var(--raggio); font-weight: 600; font-size: .88rem; white-space: nowrap; }
+.modo.pratica { background: #23466b; color: #cfe4ff; border: 1px solid var(--blu); }
+.modo.partita { background: #3e5a1f; color: #e3f5c8; border: 1px solid var(--verde-chiaro); }
+.board-wrap { border-radius: 4px; outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .3s; }
+.centro:has(.modo.partita) .board-wrap { outline-color: var(--verde); }
+.motore { font-size: .82rem; color: var(--muto); font-variant-numeric: tabular-nums; }
+
+/* ── Pannello destro ──────────────────── */
+.pannello {
+  background: var(--bg2);
+  border-radius: var(--raggio);
+  padding: 1rem;
+  display: flex; flex-direction: column; gap: .9rem;
+}
+.linea-gruppo { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muto); }
+.linea-nome { color: var(--testo-forte); font-size: 1.05rem; font-weight: 600; }
+.linea-stato { font-size: .82rem; color: var(--muto); margin-top: .15rem; }
+
+.feedback {
+  min-height: 4.2em;
+  padding: .7rem .8rem;
+  border-radius: var(--raggio);
+  background: var(--bg3);
+  border-left: 4px solid #55524d;
+}
+.feedback strong { display: block; color: var(--testo-forte); margin-bottom: .15rem; }
+.feedback.ok { border-left-color: var(--verde); }
+.feedback.ok strong { color: var(--verde-chiaro); }
+.feedback.errore { border-left-color: var(--rosso); }
+.feedback.errore strong { color: #e05252; }
+.feedback.info { border-left-color: var(--blu); }
+.feedback.fine { border-left-color: var(--verde); background: #2c3324; }
+.feedback .nota { font-size: .9rem; }
+.feedback .valutazione { display: inline-block; margin: .35rem 0 .3rem; padding: .15rem .6rem; border-radius: 4px; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mosse {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 2.4em 1fr 1fr;
+  font-variant-numeric: tabular-nums;
+  max-height: 300px; overflow-y: auto;
+  font-size: .86rem;
+  background: var(--bg);
+  border-radius: var(--raggio);
+}
+.mosse li { display: contents; }
+.mosse .n { color: var(--muto); padding: .3rem .4rem; background: #1f1e1b; text-align: right; }
+.mosse .m { padding: .3rem .6rem; color: var(--testo-forte); }
+.mosse .m.tua { color: var(--verde-chiaro); }
+.mosse .m.aiutata { color: var(--giallo); }
+.mosse .m.vuota { color: transparent; }
+.mosse .testa .m, .mosse .testa .n { color: var(--muto); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 0; background: #1f1e1b; }
+
+.azioni { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.azioni .primario { grid-column: 1 / -1; padding: .75em; }
+.gioca-riga { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .82rem; color: var(--muto); }
+.feedback .stato { margin-top: .3rem; color: var(--testo-forte); }
+.mosse .m.libera { font-style: italic; }
+.aiuto { margin: 0; font-size: .75rem; color: var(--muto); text-align: center; }
+
+/* Finestra media: scacchiera e pannello affiancati, lista linee sotto */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, auto) minmax(260px, 340px); gap: .9rem; padding: .9rem; }
+  .linee, .riepilogo { order: 3; grid-column: 1 / -1; max-height: 320px; }
+  .board-wrap { width: min(640px, calc(100vh - 230px), calc(100vw - 420px)); min-width: 280px; }
+}
+/* Schermi medi: intestazione più compatta, sempre su una riga */
+@media (max-width: 1350px) {
+  .top { gap: .7rem; padding: .6rem .9rem; flex-wrap: nowrap; }
+  .top h1 { font-size: 1.1rem; white-space: nowrap; }
+  .menu a { padding: .3rem .5rem; font-size: .86rem; white-space: nowrap; }
+  .stats { gap: .75rem; font-size: .82rem; white-space: nowrap; }
+  .top .apertura { display: none; }   /* il colore è già scritto nel nome dell'apertura */
+  .top > .scelta { min-width: 0; flex: 0 1 275px; }
+}
+/* Telefono / finestra stretta: tutto in colonna */
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: .5rem; gap: .7rem; }
+  .centro { order: 1; }
+  .pannello { order: 2; }
+  .board-wrap { width: calc(100vw - 1rem - 30px); max-width: 640px; min-width: 0; }
+  .sotto-tavolo { flex-wrap: wrap; gap: .5rem; padding-left: 30px; }
+  .top { padding: .5rem .7rem; gap: .6rem; flex-wrap: wrap; row-gap: .5rem; }
+  .stats { white-space: normal; }
+  .top h1 { font-size: 1.05rem; }
+  .stats { margin-left: 0; width: 100%; flex-wrap: wrap; gap: .25rem .9rem; font-size: .85rem; }
+  .stats span { white-space: nowrap; }
+  .scelta { max-width: 100%; }
+  .aiuto { display: none; }
+}
+
+.scelta {
+  font: inherit; font-size: .95rem;
+  color: var(--testo-forte); background: var(--bg3);
+  border: 1px solid #44413c; border-radius: var(--raggio);
+  padding: .3em .5em; cursor: pointer;
+}
+.scelta:focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; }
+
+
+/* ── Menu tra le pagine ───────────────── */
+.menu { display: flex; gap: .3rem; align-self: center; }
+.menu a { color: var(--muto); text-decoration: none; padding: .3rem .75rem; border-radius: var(--raggio); font-size: .92rem; }
+.menu a:hover, .menu a.attivo { color: var(--testo-forte); background: var(--bg3); }
+.interruttore { padding: .35em .8em; font-size: .82rem; border-radius: 999px; background: var(--bg3); color: var(--muto); }
+.interruttore.acceso { background: #2f5f8a; color: #fff; }
+
+/* ── Backup ───────────────────────────── */
+.backup { position: relative; align-self: center; }
+.backup-btn { padding: .2em .55em; font-size: 1.05rem; line-height: 1.2; }
+.backup-menu .voce { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muto); }
+.backup-menu .voce-backup { margin-top: .35rem; }
+.backup-menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+  display: flex; flex-direction: column; gap: .3rem; padding: .4rem;
+  background: var(--bg2); border: 1px solid #44413c; border-radius: var(--raggio);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5); white-space: nowrap;
+}
+.backup-menu[hidden] { display: none; }
+.backup-menu button { text-align: left; font-size: .88rem; }
+.scelta-pezzi { font-size: .88rem; padding: .3em .4em; }
+
+/* ── Pezzi catturati sopra e sotto la scacchiera ── */
+.catturati { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .45rem; min-height: 26px; padding-left: 30px; }
+.catturati .gruppo { display: inline-flex; }
+.catturati .gruppo i { width: 22px; height: 22px; background-size: cover; display: inline-block; }
+.catturati .gruppo i + i { margin-left: -11px; }
+.catturati .gruppo.black i { filter: drop-shadow(0 0 1px rgba(235, 228, 255, .95)) drop-shadow(0 0 2px rgba(200, 185, 255, .5)); }
+.catturati .gruppo.white i { filter: drop-shadow(0 1px 1px rgba(10, 4, 30, .7)); }
+.catturati .vantaggio { font-size: .85rem; font-weight: 700; color: var(--testo-forte); }
+
+/* lampo sul contorno della scacchiera dopo la tua mossa: verde = giusta, giallo = sbagliata */
+.board-wrap.lampo-verde { animation: lampo-verde 1.1s ease-out; }
+.board-wrap.lampo-giallo { animation: lampo-giallo 1.1s ease-out; }
+@keyframes lampo-verde {
+  0%, 35% { box-shadow: 0 0 0 6px #5fd35a, 0 0 34px 10px rgba(95, 211, 90, .75); }
+  100% { box-shadow: 0 0 0 5px #1c1a17, 0 4px 14px rgba(0, 0, 0, .5); }
+}
+@keyframes lampo-giallo {
+  0%, 35% { box-shadow: 0 0 0 6px #ffd23f, 0 0 34px 10px rgba(255, 210, 63, .75); }
+  100% { box-shadow: 0 0 0 5px #1c1a17, 0 4px 14px rgba(0, 0, 0, .5); }
+}
+
+/* avviso piccolo in alto: l'analisi delle partite sta andando avanti anche da questa pagina */
+.analisi-chip { margin-left: auto; padding: .2rem .55rem; border-radius: 999px; background: var(--bg3); color: var(--testo); font-size: .78rem; white-space: nowrap; text-decoration: none; border: 1px solid #3a3835; }
+.analisi-chip::before { content: '⟳ '; color: var(--blu); }
+.analisi-chip:hover { color: var(--testo-forte); }
+.analisi-chip[hidden] { display: none; }
+.analisi-chip + .stats { margin-left: 0; }
+
+/* la colonna centrale è larga quanto la scacchiera e basta: i testi sotto (riga di Stockfish,
+   tasti) vanno a capo invece di allargarla, così la scacchiera non si sposta a ogni mossa */
+@media (min-width: 761px) {
+  .centro { width: min-content; }
+}
+
+/* lo spazio della barra di scorrimento è sempre riservato: quando compare o sparisce
+   (il riquadro a destra cambia altezza) la pagina non si sposta di lato */
+html { scrollbar-gutter: stable; }
+
+/* titolo di sezione nell'elenco delle linee (es. Italiana: le tre parti) */
+.linee h4.parte { margin: .7rem 0 .2rem; padding: .3rem .5rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--testo-forte); background: var(--bg3); border-left: 3px solid var(--blu); border-radius: 3px; }
+
+/* Aperture: «Prossima» (stessa categoria) e «A caso» uno accanto all'altro */
+.azioni #btn-prossima, .azioni #btn-caso { grid-column: auto; }
+.azioni #btn-caso { background: var(--bg3); color: var(--testo-forte); border: 1px solid #4a4743; }
+.azioni #btn-caso:hover { background: #3a3835; }
+
+/* premove: la mossa preparata mentre muove l'avversario (case blu) e dove può andare il pezzo */
+cg-board square.current-premove { background-color: rgba(30, 136, 229, .55); }
+cg-board square.premove-dest { background: radial-gradient(rgba(30, 136, 229, .55) 19%, rgba(0, 0, 0, 0) 20%); }
+cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, transparent 79%, rgba(30, 136, 229, .5) 80%); }

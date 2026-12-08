@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · Allenamento</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/errori.css">
+  <link rel="stylesheet" href="css/allena.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="top">
+    <h1>♞ Allenamento</h1>
+    <nav class="menu">
+      <a href="index.html">Aperture</a>
+      <a href="sfida.html">Sfida</a>
+      <a href="revisione.html">Revisione partita</a>
+      <a href="errori.html">I miei errori</a>
+      <a href="allena.html" class="attivo">Allenamento</a>
+    </nav>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="linee tipi" aria-label="Modalità di allenamento">
+      <h3>Modalità</h3>
+      <div id="modi"></div>
+      <h3 id="sotto-titolo" hidden></h3>
+      <div id="sotto"></div>
+    </aside>
+
+    <section class="centro">
+      <div class="tavolo">
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
+      </div>
+      <div class="sotto-tavolo">
+        <div class="orologio" id="orologio" hidden>5:00</div>
+        <div class="motore" id="motore"></div>
+      </div>
+    </section>
+
+    <section class="pannello">
+      <div class="es-info" id="es-info"></div>
+      <div class="opzioni" id="opzioni" hidden></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="azioni" id="azioni"></div>
+      <p class="aiuto" id="aiuto"></p>
+    </section>
+  </main>
+
+  <script type="module" src="js/allena.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+  <script type="module" src="js/analisi-sfondo.js"></script>
+</body>
+</html>

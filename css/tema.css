@@ -1,0 +1,23 @@
+﻿/* ── Scacchiera classica di lichess (marrone): caselle ed evidenziazioni sono
+   quelle di chessground (vendor/chessground.brown.css). Qui solo coordinate, cornice e frecce. */
+
+/* coordinate leggibili: bianche con contorno scuro (si leggono su ogni casa),
+   grandezza in proporzione alla scacchiera */
+.board-wrap { container-type: inline-size; }
+.cg-wrap coords {
+  opacity: 1; font-weight: 700; color: #fff;
+  font-family: "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(11px, 2.6cqw, 16px); line-height: 1;
+  text-shadow: 0 0 2px #0b0620, 0 0 2px #0b0620, 0 1px 3px #0b0620;
+}
+.cg-wrap coords.ranks { left: 3px; top: 3px; width: auto; height: 100%; }
+.cg-wrap coords.ranks coord { transform: none; }
+.cg-wrap coords.files { left: 0; bottom: 3px; height: auto; text-align: right; }
+.cg-wrap coords.files coord { padding-right: 4px; }
+
+/* cornice scura semplice */
+.board-wrap { box-shadow: 0 0 0 5px #1c1a17, 0 4px 14px rgba(0, 0, 0, .5); }
+.centro:has(.modo.partita) .board-wrap { outline-offset: 9px; }
+
+/* frecce vive: chessground di base le rende al 60% */
+.cg-wrap .cg-shapes, .cg-wrap .cg-custom-svgs { opacity: 0.88; }

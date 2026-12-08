@@ -1,0 +1,73 @@
+/* ── Sfida: quiz sulle aperture ── */
+.layout.sfida { grid-template-columns: minmax(0, auto) 400px; }
+.layout.sfida .board-wrap { width: min(620px, calc(100vh - 215px), calc(100vw - 480px)); }
+
+/* il nome dell'apertura, grande, sopra la scacchiera */
+.quiz-titolo {
+  display: flex; flex-direction: column; gap: .15rem;
+  padding: .6rem .9rem; border-radius: var(--raggio);
+  background: var(--bg2); border-left: 5px solid var(--blu);
+  min-height: 4.1rem; justify-content: center;
+}
+.quiz-titolo.bianco { border-left-color: #f0f0f0; }
+.quiz-titolo.nero { border-left-color: #000; box-shadow: inset 0 0 0 1px #3a3835; }
+.qt-apertura { color: var(--testo-forte); font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+.qt-linea { color: var(--testo); font-size: .95rem; }
+.quiz-titolo.entra { animation: entra .35s ease-out; }
+@keyframes entra { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* cuori, serie, punti */
+.hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.hud-box { background: var(--bg3); border-radius: var(--raggio); padding: .45rem .5rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.hud-et { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muto); }
+.cuori { font-size: 1.25rem; letter-spacing: .08em; white-space: nowrap; }
+.cuori .perso { filter: grayscale(1); opacity: .3; }
+.cuori .colpo { display: inline-block; animation: colpo .5s ease-out; }
+@keyframes colpo { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+.serie { display: flex; align-items: center; gap: .25rem; font-size: 1.3rem; color: var(--testo-forte); font-variant-numeric: tabular-nums; }
+.fiamma { font-style: normal; filter: grayscale(1); opacity: .35; transition: transform .25s, filter .25s, opacity .25s; }
+.serie.s1 .fiamma { filter: none; opacity: 1; }
+.serie.s3 .fiamma { filter: none; opacity: 1; transform: scale(1.25); }
+.serie.s5 .fiamma { filter: hue-rotate(-25deg) saturate(1.6); opacity: 1; transform: scale(1.45); }
+.serie.s10 .fiamma { filter: hue-rotate(190deg) saturate(1.8); opacity: 1; transform: scale(1.65); }
+.serie.salta b { display: inline-block; animation: colpo .45s ease-out; }
+.punti { font-size: 1.3rem; color: var(--testo-forte); font-variant-numeric: tabular-nums; }
+
+/* fine partita / inizio */
+.fine { background: var(--bg3); border-radius: var(--raggio); padding: .8rem .9rem; display: flex; flex-direction: column; gap: .5rem; }
+.fine[hidden] { display: none; }
+.fine h2 { margin: 0; font-size: 1.15rem; color: var(--testo-forte); }
+.fine .numeri { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.fine .numeri span { display: flex; flex-direction: column; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muto); }
+.fine .numeri b { font-size: 1.5rem; color: var(--testo-forte); letter-spacing: 0; }
+.fine .nuovo-record { color: #ffd23f; font-weight: 700; }
+.fine .sbagliate { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; max-height: 220px; overflow: auto; }
+.fine .sbagliate li { display: flex; align-items: center; gap: .5rem; justify-content: space-between; font-size: .88rem; padding: .3rem .45rem; background: var(--bg2); border-radius: 4px; }
+.fine .sbagliate a { color: var(--blu); white-space: nowrap; text-decoration: none; font-weight: 600; }
+.fine .sbagliate a:hover { text-decoration: underline; }
+.fine .sotto { font-size: .82rem; color: var(--muto); }
+
+.spunta { display: flex; align-items: center; gap: .45rem; font-size: .88rem; cursor: pointer; grid-column: 1 / -1; }
+.layout.sfida .azioni { display: flex; flex-direction: column; gap: .5rem; }
+.layout.sfida .mosse:empty { display: none; }
+
+@media (max-width: 1100px) {
+  .layout.sfida { grid-template-columns: minmax(0, auto) minmax(260px, 340px); }
+  .layout.sfida .board-wrap { width: min(620px, calc(100vh - 215px), calc(100vw - 400px)); min-width: 280px; }
+}
+@media (max-width: 760px) {
+  .layout.sfida { grid-template-columns: minmax(0, 1fr); }
+  .layout.sfida .board-wrap { width: calc(100vw - 1rem); max-width: 620px; }
+  .qt-apertura { font-size: 1.1rem; }
+}
+.spunta[hidden] { display: none; }
+
+/* errori della sfida: tasto "Rifai gli errori" e sotto l'elenco */
+.errori-box { display: flex; flex-direction: column; gap: .4rem; }
+.errori-box[hidden] { display: none; }
+.errori-box .sbagliate { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; max-height: 230px; overflow: auto; }
+.errori-box .sbagliate li { display: flex; align-items: center; gap: .5rem; justify-content: space-between; font-size: .86rem; padding: .3rem .45rem; background: var(--bg3); border-radius: 4px; border-left: 3px solid var(--rosso); }
+.errori-box .sbagliate li.ora { border-left-color: var(--blu); background: #2a3340; }
+.errori-box .sbagliate b { color: var(--testo-forte); }
+.errori-box .sbagliate a { color: var(--blu); white-space: nowrap; text-decoration: none; font-weight: 600; }
+.cuori.infinito { font-size: 1.5rem; color: var(--testo-forte); line-height: 1.1; }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · Sfida</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/sfida.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="top">
+    <h1>♞ Sfida</h1>
+    <nav class="menu">
+      <a href="index.html">Aperture</a>
+      <a href="sfida.html" class="attivo">Sfida</a>
+      <a href="revisione.html">Revisione partita</a>
+      <a href="errori.html">I miei errori</a>
+      <a href="allena.html">Allenamento</a>
+    </nav>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout sfida">
+    <section class="centro">
+      <!-- in alto: che apertura devi giocare -->
+      <div class="quiz-titolo" id="quiz-titolo">
+        <span class="qt-apertura" id="qt-apertura">Sfida sulle aperture</span>
+        <span class="qt-linea" id="qt-linea">Ti do una linea a caso del tuo repertorio: giocala a memoria.</span>
+      </div>
+      <div class="tavolo">
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
+      </div>
+    </section>
+
+    <section class="pannello">
+      <!-- cuori, serie, punti -->
+      <div class="hud">
+        <div class="hud-box"><span class="hud-et">Vite</span><span class="cuori" id="cuori"></span></div>
+        <div class="hud-box"><span class="hud-et">Serie</span><span class="serie" id="serie"><i class="fiamma" id="fiamma">🔥</i><b id="serie-num">0</b></span></div>
+        <div class="hud-box"><span class="hud-et">Punti</span><b class="punti" id="punti">0</b></div>
+      </div>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+      <ol class="mosse" id="mosse"></ol>
+
+      <!-- schermata iniziale / fine partita -->
+      <div class="fine" id="fine" hidden></div>
+
+      <div class="azioni">
+        <label class="spunta"><input type="checkbox" id="con-cuori" checked> ❤️ Con le 3 vite (senza: non finisce mai)</label>
+        <label class="spunta"><input type="checkbox" id="solo-studiate"> Solo le linee che ho già studiato</label>
+        <button id="btn-inizia" class="primario" title="Scorciatoia: Invio">▶ Inizia la sfida</button>
+        <button id="btn-smetti" hidden>✕ Smetti</button>
+      </div>
+      <!-- gli errori di questa sfida: tasto per rifarli e, sotto, l'elenco -->
+      <div class="errori-box" id="errori-box" hidden>
+        <button id="btn-rifai">🔁 Rifai gli errori</button>
+        <ul class="sbagliate" id="errori-lista"></ul>
+      </div>
+      <p class="aiuto">niente aiuti · ogni linea senza errori allunga la serie 🔥</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/sfida.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+  <script type="module" src="js/analisi-sfondo.js"></script>
+</body>
+</html>

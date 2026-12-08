@@ -1,0 +1,35 @@
+/* ── Allenamento ────────────────────── */
+.catturati, .sotto-tavolo { padding-left: 0; }
+.sotto-tavolo { min-height: 2.2rem; }
+.linee button.tipo-riga .desc { white-space: normal; }
+#sotto button { padding-left: 1.2rem; }
+#sotto .fatto { color: var(--verde-chiaro); font-weight: 700; }
+#sotto-titolo[hidden] { display: none; }
+
+.opzioni { display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: center; font-size: .85rem; }
+.opzioni[hidden] { display: none; }
+.opzioni select { width: 100%; }
+
+.azioni button.largo { grid-column: 1 / -1; }
+.azioni button.si { background: #3e5a1f; border-color: var(--verde); color: #e3f5c8; padding: .9em .5em; font-weight: 600; }
+.azioni button.no { background: #5a2323; border-color: #a33; color: #f5c6c6; padding: .9em .5em; font-weight: 600; }
+.azioni button.si:hover { background: #4b6c26; }
+.azioni button.no:hover { background: #6d2b2b; }
+
+.es-domanda { margin-top: .45rem; padding: .5rem .65rem; border-radius: var(--raggio); background: var(--bg3); border-left: 4px solid var(--blu); font-size: .9rem; }
+.es-domanda b { color: var(--testo-forte); font-size: 1rem; }
+.es-idea { margin-top: .4rem; font-size: .86rem; line-height: 1.4; }
+
+.orologio { font: 700 1.5rem/1 ui-monospace, Consolas, monospace; padding: .3rem .7rem; border-radius: var(--raggio); background: var(--bg3); color: var(--testo-forte); font-variant-numeric: tabular-nums; }
+.orologio[hidden] { display: none; }
+.orologio.attivo { background: #e6e6e6; color: #161512; }
+.orologio.poco { background: #a33; color: #fff; }
+
+.resoconto { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: .5rem; }
+.resoconto div { background: var(--bg); border-radius: var(--raggio); padding: .4rem .5rem; text-align: center; font-size: .78rem; color: var(--muto); }
+.resoconto b { display: block; font-size: 1.15rem; color: var(--testo-forte); }
+/* nei finali e nei matti di base mancano quasi tutti i pezzi: l'elenco dei catturati non serve */
+body[data-modo="finali"] .catturati, body[data-modo="matti"] .catturati { visibility: hidden; }
+
+/* finali di pedoni: le case del «quadrato» */
+cg-board square.aiuto-casa { background-color: rgba(54, 146, 231, .34); box-shadow: inset 0 0 0 1px rgba(54, 146, 231, .55); }

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · Aperture</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="top">
+    <h1>♞ Aperture</h1>
+    <nav class="menu">
+      <a href="index.html" class="attivo">Aperture</a>
+      <a href="sfida.html">Sfida</a>
+      <a href="revisione.html">Revisione partita</a>
+      <a href="errori.html">I miei errori</a>
+      <a href="allena.html">Allenamento</a>
+    </nav>
+    <select id="scelta-apertura" class="scelta" aria-label="Scegli l'apertura"></select>
+    <span class="apertura" id="colore-apertura"></span>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="linee" id="lista-linee" aria-label="Linee del repertorio"></aside>
+
+    <section class="centro">
+      <div class="tavolo">
+        <div class="evalbar" id="evalbar" title="Valutazione di Stockfish">
+          <div class="evalbar-bianco" id="evalbar-bianco"></div>
+          <div class="evalbar-meta"></div>
+          <span class="evalbar-num" id="evalbar-num">0.0</span>
+        </div>
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
+      </div>
+      <div class="sotto-tavolo">
+        <span class="modo pratica" id="modo">📖 Pratica apertura</span>
+        <button id="btn-indietro" title="Torna alla tua mossa precedente (freccia sinistra)">← Indietro</button>
+        <div class="motore" id="motore">Stockfish: avvio…</div>
+      </div>
+    </section>
+
+    <section class="pannello">
+      <div class="linea-info">
+        <div class="linea-gruppo" id="linea-gruppo"></div>
+        <div class="linea-nome" id="linea-nome"></div>
+        <div class="linea-stato" id="linea-stato"></div>
+      </div>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+      <ol class="mosse" id="mosse"></ol>
+
+      <div class="azioni">
+        <button id="btn-mostra" title="Scorciatoia: H">💡 Mostra mossa</button>
+        <button id="btn-ricomincia" title="Scorciatoia: R">↺ Ricomincia</button>
+        <div class="gioca-riga" id="gioca-riga">
+          <label for="livello">Livello di Stockfish a fine linea</label>
+          <select id="livello" class="scelta" aria-label="Livello di Stockfish">
+            <option value="facile">Facile</option>
+            <option value="medio">Medio</option>
+            <option value="difficile">Difficile</option>
+          </select>
+        </div>
+        <div class="gioca-riga">
+          <span>Avversario in partita</span>
+          <button id="btn-auto" class="interruttore" aria-pressed="true" title="ON: Stockfish muove da solo · OFF: lo muovi tu, con la freccia rosa della sua mossa migliore"></button>
+        </div>
+        <button id="btn-prossima" class="primario" title="La prossima linea della stessa categoria · Scorciatoia: N o Invio">Prossima →</button>
+        <button id="btn-caso" class="primario caso" title="Una linea a caso di tutta l'apertura · Scorciatoia: C">🎲 A caso</button>
+      </div>
+      <p class="aiuto">H = mostra mossa · ← = indietro · R = ricomincia · N / Invio = prossima · C = a caso</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+  <script type="module" src="js/analisi-sfondo.js"></script>
+</body>
+</html>

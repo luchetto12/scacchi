@@ -1,0 +1,5 @@
+node_modules/
+dati/
+.claude/
+tools/report/
+*.prima.js

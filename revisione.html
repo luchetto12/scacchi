@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · Revisione partita</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/revisione.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="top">
+    <h1>♞ Revisione partita</h1>
+    <nav class="menu">
+      <a href="index.html">Aperture</a>
+      <a href="sfida.html">Sfida</a>
+      <a href="revisione.html" class="attivo">Revisione partita</a>
+      <a href="errori.html">I miei errori</a>
+      <a href="allena.html">Allenamento</a>
+    </nav>
+    <button id="btn-nuova" class="destra" hidden>＋ Nuova partita</button>
+  </header>
+
+  <!-- ── Schermata 1: incolla la partita ── -->
+  <main class="inserisci" id="inserisci">
+    <section class="carta">
+      <h2>Incolla la partita</h2>
+      <p class="muto">Da chess.com: sotto la partita premi «Condividi» → «PGN» → «Copia», poi incolla qui.</p>
+      <textarea id="pgn" spellcheck="false" placeholder='[Event "Live Chess"] … 1. e4 e5 2. Nf3 …'></textarea>
+      <div class="riga">
+        <label>Il tuo nome utente <input id="utente" value="lkk1223" spellcheck="false"></label>
+        <button id="btn-analizza" class="primario">Analizza con Stockfish</button>
+      </div>
+      <p class="errore-pgn" id="errore-pgn" role="alert"></p>
+      <div class="avanzamento" id="avanzamento" hidden>
+        <div class="barra-av"><div id="barra-av"></div></div>
+        <span id="testo-av">Analisi…</span>
+      </div>
+    </section>
+    <section class="carta" id="chesscom-box">
+      <div class="riga cc-testa">
+        <div>
+          <h2>Le tue ultime partite su chess.com</h2>
+          <p class="muto">Scarica le partite del nome utente qui sopra: scegli quella da analizzare.</p>
+        </div>
+        <button id="btn-chesscom">⬇ Carica da chess.com</button>
+      </div>
+      <p class="errore-pgn" id="errore-cc" role="alert"></p>
+      <ul class="salvate cc-lista" id="cc-lista"></ul>
+    </section>
+    <section class="carta" id="salvate-box">
+      <h2>Partite analizzate</h2>
+      <ul class="salvate" id="salvate"></ul>
+    </section>
+  </main>
+
+  <!-- ── Schermata 2: revisione ── -->
+  <main class="layout revisione" id="revisione" hidden>
+    <aside class="riepilogo">
+      <div class="giocatori" id="giocatori"></div>
+      <table class="conteggi" id="conteggi"></table>
+      <h3>Apertura</h3>
+      <div class="repertorio" id="repertorio"></div>
+      <h3>Andamento della partita</h3>
+      <svg class="grafico" id="grafico" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Grafico della valutazione"></svg>
+      <h3>Momenti chiave</h3>
+      <ul class="momenti" id="momenti"></ul>
+    </aside>
+
+    <section class="centro">
+      <div class="tavolo">
+        <div class="evalbar" id="evalbar" title="Valutazione di Stockfish">
+          <div class="evalbar-bianco" id="evalbar-bianco"></div>
+          <div class="evalbar-meta"></div>
+          <span class="evalbar-num" id="evalbar-num">0.0</span>
+        </div>
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div><div class="bollino" id="bollino" hidden></div></div>
+      </div>
+      <div class="navigazione">
+        <button id="nav-inizio" title="Inizio (Home)">⏮</button>
+        <button id="nav-indietro" title="Indietro (freccia sinistra)">◀</button>
+        <button id="nav-avanti" title="Avanti (freccia destra)">▶</button>
+        <button id="nav-fine" title="Fine (End)">⏭</button>
+        <span class="legenda"><i class="verde"></i>dove era meglio muovere</span>
+        <button id="nav-errore" title="Il tuo prossimo errore (E)">Prossimo errore ⤼</button>
+      </div>
+      <div class="motore motore-rev" id="motore">Stockfish: avvio…</div>
+    </section>
+
+    <section class="pannello">
+      <div class="feedback" id="commento" role="status" aria-live="polite"></div>
+      <div class="azioni-rev">
+        <button id="btn-torna" class="primario" hidden>↩ Torna alla partita</button>
+        <button id="btn-riprova" hidden>↻ Riprova questa mossa</button>
+        <button id="btn-soluzione" hidden>💡 Mostra la migliore</button>
+      </div>
+      <ol class="mosse mosse-rev" id="mosse"></ol>
+      <p class="aiuto">Muovi i pezzi per provare una variante · ← → = mosse · Esc = torna alla partita · E = prossimo errore</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/revisione.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+  <script type="module" src="js/analisi-sfondo.js"></script>
+</body>
+</html>
