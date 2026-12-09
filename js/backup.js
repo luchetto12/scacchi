@@ -50,6 +50,7 @@ if (top) {
     <div class="backup-menu" hidden>
       <span class="voce">Pezzi</span>
       <button type="button" data-a="suoni"></button>
+      <button type="button" data-a="leggera" title="Sul telefono: Stockfish pensa meno, un motore alla volta, le partite si analizzano solo se premi ▶"></button>
       <span class="voce voce-backup">Progressi</span>
       <button type="button" data-a="salva">⬇ Salva backup</button>
       <button type="button" data-a="carica">⬆ Carica backup</button>
@@ -69,6 +70,9 @@ if (top) {
     bc.hidden = false;
     bc.addEventListener('click', () => { apri(false); if (confirm('Prendere i progressi pubblicati dal computer? Quelli che hai fatto sul telefono verranno sostituiti.')) window.prendiProgressi(); });
   }
+  const bl = menu.querySelector('[data-a="leggera"]');
+  bl.textContent = window.Leggera?.attiva ? '🪶 Modalità leggera: accesa' : '🪶 Modalità leggera: spenta';
+  bl.addEventListener('click', () => { window.Leggera.imposta(!window.Leggera.attiva); location.reload(); });
   const bs = menu.querySelector('[data-a="suoni"]');
   const scriviSuoni = () => { bs.textContent = suoniAttivi() ? '🔊 Suoni: accesi' : '🔇 Suoni: spenti'; };
   scriviSuoni();

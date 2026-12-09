@@ -101,7 +101,7 @@ export const testoVal = (v) => v.fine || testoValutazione(v);
 export async function analizzaPartita(p, progresso = () => {}, massimo = 4, ferma = () => false) {
   const fens = [p.fenIniziale, ...p.mosse.map((m) => m.dopo)];
   const val = new Array(fens.length);
-  const quanti = Math.max(1, Math.min(massimo, (navigator.hardwareConcurrency || 2) - 1));
+  const quanti = globalThis.Leggera?.attiva ? 1 : Math.max(1, Math.min(massimo, (navigator.hardwareConcurrency || 2) - 1));
   const motori = await Promise.all(Array.from({ length: quanti }, () => new Lavoratore().avvia()));
   let prossimo = 0, fatti = 0;
   await Promise.all(motori.map(async (e) => {

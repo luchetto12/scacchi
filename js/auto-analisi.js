@@ -60,13 +60,15 @@ async function scaricaTutte(nome, avviso) {
 let avvisi = null;        // { aggiorna({ testo, tipo, attivo, restanti }), partitaFatta() }
 let partite = null;       // elenco scaricato (una volta per pagina)
 let inCorso = false;      // il ciclo di analisi sta girando
-let attiva = localStorage.getItem(CHIAVE_ATTIVA) === 'on';
+// modalità leggera (telefono): niente parte da solo, solo col tasto ▶ in questa pagina
+const leggera = !!globalThis.Leggera?.attiva;
+let attiva = !leggera && localStorage.getItem(CHIAVE_ATTIVA) === 'on';
 let fermo = false;        // hai premuto ⏸ in questa sessione: non parte niente da solo
 
 // Le partite NUOVE (giocate dopo l'ultima analizzata) si analizzano sempre da sole,
 // appena apri la pagina; ▶ / ⏸ servono per l'arretrato delle partite vecchie.
 const ultima = () => +localStorage.getItem(CHIAVE_ULTIMA) || 0;
-const nuove = () => (fermo ? [] : daFare().filter((g) => g.end_time > ultima()));
+const nuove = () => (fermo || leggera ? [] : daFare().filter((g) => g.end_time > ultima()));
 const codaOra = () => (attiva ? daFare() : nuove());
 
 const daFare = () => { const f = giaFatte(); return (partite || []).filter((g) => !f.has(linkDi(g))); };
@@ -75,7 +77,7 @@ const annuncia = (testo, tipo) => avvisi?.aggiorna({ testo, tipo, attivo: attiva
 function riepilogo() {
   const n = daFare().length, tot = partite.length;
   if (!n) annuncia(`Tutte le tue ${tot} partite sono analizzate ✓`, 'ok');
-  else annuncia(`${tot - n === 1 ? '1 partita analizzata' : `${tot - n} partite analizzate`} su ${tot} · ne mancano ${n}. ${attiva ? '' : 'Le nuove le analizzo da solo; premi ▶ per fare anche le vecchie.'}`, attiva ? 'lavoro' : 'pausa');
+  else annuncia(`${tot - n === 1 ? '1 partita analizzata' : `${tot - n} partite analizzate`} su ${tot} · ne mancano ${n}. ${attiva ? '' : leggera ? 'Modalità leggera: analizzo solo se premi ▶ (le analisi arrivano dal computer).' : 'Le nuove le analizzo da solo; premi ▶ per fare anche le vecchie.'}`, attiva ? 'lavoro' : 'pausa');
 }
 
 // Da chiamare all'apertura della pagina (e col tasto "Controlla").
