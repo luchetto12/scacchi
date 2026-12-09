@@ -773,7 +773,7 @@ function salva(p, pgn) {
   const elenco = leggiSalvate().filter((x) => x.id !== p.id);
   elenco.unshift({ id: p.id, pgn, colore: p.colore, val: p.val, titolo: titolo(p), data: p.tag.Date || '' });
   // se il browser è pieno, tolgo le partite più vecchie finché c'è posto
-  for (let n = Math.min(elenco.length, 400); n > 0; n = Math.floor(n * 0.9)) {
+  for (let n = elenco.length; n > 0; n = Math.floor(n * 0.9)) {
     try { localStorage.setItem(CHIAVE_SALVATE, JSON.stringify(elenco.slice(0, n))); return; } catch { /* troppo grande */ }
   }
 }

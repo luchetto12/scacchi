@@ -10,7 +10,7 @@ const CHIAVE_UTENTE = 'scacchi-revisione-v1:utente';
 const CHIAVE_FATTE = 'scacchi-errori-v1:analizzate';   // id di tutte le partite già analizzate
 const CHIAVE_ATTIVA = 'scacchi-errori-v1:scan';         // 'on' = analisi in corso
 const CHIAVE_ULTIMA = 'scacchi-errori-v1:ultima';      // ora di fine della partita più recente già analizzata
-const MAX_SALVATE = 400;
+const CACHE_MESI = 'chesscom-mesi';                     // copia dei mesi passati di chess.com (non fa parte dei progressi)
 
 const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 export const utente = () => (localStorage.getItem(CHIAVE_UTENTE) || 'lkk1223').trim();
@@ -21,9 +21,14 @@ const linkDi = (g) => /\[Link "([^"]+)"\]/.exec(g.pgn)?.[1] || g.url;
 // il PGN di chess.com ha l'orologio dopo ogni mossa: lo togliamo per occupare meno spazio
 const compatta = (pgn) => pgn.replace(/\{[^}]*\}/g, ' ').replace(/\s\d+\.\.\.\s/g, ' ').replace(/[ \t]+/g, ' ');
 
+// viene chiamata spesso (a ogni aggiornamento dell'avviso): rilegge le partite solo se sono cambiate
+let giaLette = null;   // [testo partite, testo fatte, insieme]
 function giaFatte() {
+  const tp = localStorage.getItem(CHIAVE_SALVATE) || '', tf = localStorage.getItem(CHIAVE_FATTE) || '';
+  if (giaLette && giaLette[0] === tp && giaLette[1] === tf) return giaLette[2];
   const s = new Set(leggi(CHIAVE_FATTE, []));
   for (const x of leggi(CHIAVE_SALVATE, [])) s.add(x.id);
+  giaLette = [tp, tf, s];
   return s;
 }
 
@@ -32,8 +37,8 @@ function salva(s) {
   const elenco = leggi(CHIAVE_SALVATE, []).filter((x) => x.id !== s.id);
   elenco.push(s);
   elenco.sort((a, b) => (b.data || '').localeCompare(a.data || ''));   // dalla più recente
-  // se il browser è pieno tiene meno partite (gli esercizi restano comunque)
-  for (let max = MAX_SALVATE; max > 10; max -= 25) {
+  // tiene tutte le partite; solo se il browser è proprio pieno tiene le più recenti (gli esercizi restano comunque)
+  for (let max = elenco.length; max > 10; max -= 25) {
     try { localStorage.setItem(CHIAVE_SALVATE, JSON.stringify(elenco.slice(0, max))); break; } catch { /* troppo grande: riprova con meno */ }
   }
   const fatte = new Set(leggi(CHIAVE_FATTE, []));
@@ -48,9 +53,19 @@ async function scaricaTutte(nome, avviso) {
   if (!r.ok) throw new Error('chess.com non risponde, riprova più tardi.');
   const archivi = ((await r.json()).archives || []).reverse();
   const partite = [];
+  let cache = null;
+  try { cache = await caches.open(CACHE_MESI); } catch { /* senza cache: scarica tutto */ }
   for (let i = 0; i < archivi.length; i++) {
-    avviso(`Scarico l'elenco delle tue partite da chess.com… (mese ${i + 1} di ${archivi.length})`);
-    const g = await fetch(archivi[i]).then((x) => (x.ok ? x.json() : { games: [] }));
+    // i mesi passati non cambiano più: si scaricano una volta e poi si prendono dalla copia
+    // (gli ultimi due si riscaricano sempre: una partita finita a mezzanotte può finire nel mese prima)
+    const vecchio = i >= 2 && cache;
+    let g = vecchio ? await cache.match(archivi[i]).then((x) => x?.json()).catch(() => null) : null;
+    if (!g) {
+      avviso(`Scarico l'elenco delle tue partite da chess.com… (mese ${i + 1} di ${archivi.length})`);
+      const x = await fetch(archivi[i]);
+      if (x.ok && vecchio) await cache.put(archivi[i], x.clone()).catch(() => {});
+      g = x.ok ? await x.json() : { games: [] };
+    }
     partite.push(...(g.games || []).filter((p) => p.pgn && (p.rules || 'chess') === 'chess'));
   }
   return partite.sort((a, b) => b.end_time - a.end_time);

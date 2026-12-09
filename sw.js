@@ -1,9 +1,9 @@
 // Fa funzionare l'app anche senza rete quando è installata sul telefono.
 // Con la rete prende sempre i file nuovi; senza rete usa l'ultima copia salvata.
-const CACHE = 'scacchi-v3';
+const CACHE = 'scacchi-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('scacchi-v') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

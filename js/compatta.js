@@ -57,20 +57,30 @@ var Compatta = (function () {
   try { prova = sessionStorage.getItem('compatta-prova') === '1'; } catch (e) { /* niente */ }
   var leggi = Storage.prototype.getItem, metti = Storage.prototype.setItem;
   // leggere funziona sempre, anche sul computer: un valore compresso viene comunque riaperto
+  // riaprire un valore compresso è lento sul telefono: lo si fa una volta sola per pagina
+  var giaAperti = new Map();   // chiave → [valore compresso, valore aperto]
   Storage.prototype.getItem = function (k) {
     var v = leggi.call(this, k);
     if (!eCompresso(v)) return v;
-    try { return allarga(v); } catch (e) { return null; }
+    var m = giaAperti.get(k);
+    if (m && m[0] === v) return m[1];
+    try { var a = allarga(v); giaAperti.set(k, [v, a]); return a; } catch (e) { return null; }
   };
-  if (locale && !prova) return api;
-  api.attivo = true;
+  var comprimi = function (k, v) {
+    var c = stringi(v);
+    if (c.length < v.length && allarga(c) === v) { giaAperti.set(String(k), [c, v]); return c; }   // compresso solo se si riapre identico
+    return v;
+  };
+  var grande = function (that, k, v) { return that === localStorage && v.length > 20000 && String(k).indexOf('scacchi-') === 0; };
+  api.attivo = !locale || prova;
   Storage.prototype.setItem = function (k, v) {
     v = String(v);
-    if (this === localStorage && v.length > 20000 && String(k).indexOf('scacchi-') === 0) {
-      var c = stringi(v);
-      if (c.length < v.length && allarga(c) === v) v = c;   // salvo compresso solo se si riapre identico
+    if (api.attivo) { metti.call(this, k, grande(this, k, v) ? comprimi(k, v) : v); return; }
+    // sul computer si comprime solo se il browser è pieno (così non si perdono partite)
+    try { metti.call(this, k, v); } catch (e) {
+      if (!grande(this, k, v)) throw e;
+      metti.call(this, k, comprimi(k, v));
     }
-    metti.call(this, k, v);
   };
   return api;
 })();
