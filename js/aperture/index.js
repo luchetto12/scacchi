@@ -5,8 +5,9 @@ import ponziani from './ponziani.js';
 import italiana from './italiana.js';
 import londra from './londra.js';
 import scandinava from './scandinava.js';
+import carokann from './carokann.js';
 
-export const APERTURE = [siciliana, scandinava, ponziani, italiana, londra];
+export const APERTURE = [siciliana, scandinava, carokann, ponziani, italiana, londra];
 
 // La vecchia raccolta "Bianco: le altre risposte del Nero" ora sta dentro la Partita Italiana:
 // i progressi già fatti su quelle linee passano lì (una volta sola, anche dopo un backup vecchio).
