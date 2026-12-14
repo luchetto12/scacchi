@@ -17,7 +17,11 @@ const $ = (id) => document.getElementById(id);
 const CHIAVE_VISTI = 'scacchi-blunder-v1:visti';      // id posizione → { n, ok, ultimo }
 const CHIAVE_STORIA = 'scacchi-blunder-v1:storia';    // sessioni finite
 const LIMITE = 'go depth 14 movetime 1200';
-const COMPOSIZIONE = { pericolo: 4, punisci: 4, sicura: 2, niente: 2 };
+// sul telefono sessioni più corte (8 posizioni invece di 12)
+const COMPOSIZIONE = globalThis.Leggera?.telefono
+  ? { pericolo: 3, punisci: 3, sicura: 1, niente: 1 }
+  : { pericolo: 4, punisci: 4, sicura: 2, niente: 2 };
+const QUANTE = Object.values(COMPOSIZIONE).reduce((a, b) => a + b, 0);
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 const cg = Chessground($('board'), {
@@ -168,9 +172,17 @@ function scegli(pos) {
   for (const [gruppo, n] of Object.entries(COMPOSIZIONE)) {
     scelte.push(...pos[gruppo].map((x) => [voto(x), x]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, x]) => x));
   }
-  // mescola, evitando due posizioni della stessa partita di fila
-  for (let i = scelte.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [scelte[i], scelte[j]] = [scelte[j], scelte[i]]; }
-  return scelte;
+  // mescola, evitando due posizioni della stessa partita di fila (prova più volte e tiene il miglior ordine)
+  const partita = (x) => `${x.titolo}|${x.data}`;
+  const doppie = (l) => l.reduce((n, x, i) => n + (i && partita(x) === partita(l[i - 1]) ? 1 : 0), 0);
+  let meglio = scelte;
+  for (let prova = 0; prova < 200; prova++) {
+    const l = [...scelte];
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    if (prova === 0 || doppie(l) < doppie(meglio)) meglio = l;
+    if (!doppie(meglio)) break;
+  }
+  return meglio;
 }
 
 // ───────────────────────── Sessione ─────────────────────────
@@ -501,7 +513,7 @@ function fine() {
     `✅ Posizioni tranquille riconosciute: <b>${cal[0]} su ${cal[1]}</b>`,
     consiglio,
   ]);
-  azioni([{ testo: '▶ Altre 12 posizioni', classe: 'largo primario', tasto: 'n', fn: nuovaSessione }]);
+  azioni([{ testo: `▶ Altre ${QUANTE} posizioni`, classe: 'largo primario', tasto: 'n', fn: nuovaSessione }]);
   disegnaPunti();
   disegnaStoria();
 }

@@ -14,6 +14,7 @@ import { inizia, avvia as avviaScan, pausa, controlla } from './auto-analisi.js'
 import { Motore, vantaggio, testoValutazione } from './motore.js';
 
 const $ = (id) => document.getElementById(id);
+if (globalThis.Leggera?.telefono && $('blunder-quante')) $('blunder-quante').textContent = '8';   // sul telefono l'allenamento blunder è più corto
 const LIMITE_PROVA = 'go depth 14 movetime 1200';
 const TOLLERANZA = 4;   // probabilità persa (%) entro cui una mossa diversa conta come giusta
 
