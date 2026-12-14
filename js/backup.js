@@ -46,9 +46,9 @@ if (top) {
   const box = document.createElement('div');
   box.className = 'backup';
   box.innerHTML = `
-    <button type="button" class="backup-btn" aria-haspopup="true" aria-expanded="false" aria-label="Impostazioni" title="Impostazioni: pezzi e backup dei progressi">⚙</button>
+    <button type="button" class="backup-btn" aria-haspopup="true" aria-expanded="false" aria-label="Impostazioni" title="Impostazioni della scacchiera e backup dei progressi">⚙</button>
     <div class="backup-menu" hidden>
-      <span class="voce">Pezzi</span>
+      <span class="voce">Scacchiera e pezzi</span>
       <button type="button" data-a="suoni"></button>
       <button type="button" data-a="leggera" title="Sul telefono: Stockfish pensa meno, un motore alla volta, le partite si analizzano solo se premi ▶"></button>
       <span class="voce voce-backup">Progressi</span>

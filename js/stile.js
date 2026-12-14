@@ -1,19 +1,24 @@
-// Scelta dei pezzi (Classici / Cicciotti), salvata nel browser e uguale su tutte le pagine.
-const CHIAVE = 'scacchi-stile-v1:pezzi';
-const PEZZI = { classici: '♟ Pezzi classici', cicciotti: '🫧 Pezzi cicciotti' };
+// Un tema comprende sia la scacchiera sia i pezzi. La vecchia preferenza resta intatta.
+const CHIAVE = 'scacchi-stile-v2:tema';
+const TEMI = { marmo: 'Marmo Blu', classici: 'Classici', cicciotti: 'Cicciotti' };
 
-const applica = (v) => document.documentElement.classList.toggle('pezzi-cicciotti', v === 'cicciotti');
-let scelta = localStorage.getItem(CHIAVE);
-if (!PEZZI[scelta]) scelta = 'classici';
+function applica(tema) {
+  const classi = document.documentElement.classList;
+  classi.toggle('tema-marmo', tema === 'marmo');
+  classi.toggle('pezzi-cicciotti', tema === 'cicciotti');
+}
+
+const salvato = localStorage.getItem(CHIAVE);
+const scelta = Object.hasOwn(TEMI, salvato) ? salvato : 'marmo';
 applica(scelta);
 
 const top = document.querySelector('.top');
 if (top) {
   const sel = document.createElement('select');
   sel.className = 'scelta scelta-pezzi';
-  sel.title = 'Che pezzi usare sulla scacchiera';
-  sel.setAttribute('aria-label', 'Stile dei pezzi');
-  for (const [v, t] of Object.entries(PEZZI)) sel.add(new Option(t, v, false, v === scelta));
+  sel.title = 'Scegli la scacchiera e i pezzi';
+  sel.setAttribute('aria-label', 'Scacchiera e pezzi');
+  for (const [v, t] of Object.entries(TEMI)) sel.add(new Option(t, v, false, v === scelta));
   sel.addEventListener('change', () => { localStorage.setItem(CHIAVE, sel.value); applica(sel.value); });
   top.append(sel);
 }

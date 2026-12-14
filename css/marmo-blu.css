@@ -1,0 +1,31 @@
+/* Marmo blu. Le altre scacchiere continuano a usare i colori di Chessground. */
+html.tema-marmo .board-wrap { position:relative; container-type:inline-size; isolation:isolate; border-radius:4px; box-shadow:none }
+html.tema-marmo .board-wrap::before { content:""; position:absolute; inset:clamp(-7px,-1.45cqw,-4px); border-radius:5px; background:#503120 url("../assets/marmo-blu/legno.png") repeat; background-size:260px; pointer-events:none; z-index:-1 }
+html.tema-marmo .board-wrap .cg-wrap cg-board { background:#9ac8de url("../assets/marmo-blu/case.png") center/100% 100% no-repeat; border-radius:3px }
+html.tema-marmo .board-wrap .cg-wrap coords { font-family:Arial,sans-serif; font-size:clamp(11px,3cqw,26px); font-weight:900; line-height:1; text-shadow:0 .09cqw .15cqw #071e3526; opacity:1; pointer-events:none; z-index:1 }
+html.tema-marmo .board-wrap .cg-wrap coords coord { flex:1 1 0; transform:none; padding:0 }
+html.tema-marmo .board-wrap .cg-wrap coords.ranks { top:.65cqw; left:.75cqw; height:100%; width:auto }
+html.tema-marmo .board-wrap .cg-wrap coords.files { left:0; bottom:.3cqw; width:100%; height:auto; text-transform:lowercase; text-align:right; z-index:3 }
+html.tema-marmo .board-wrap .cg-wrap coords.files coord { padding-right:.4cqw; font-size:clamp(10px,2.7cqw,24px); text-align:right }
+html.tema-marmo .board-wrap .cg-wrap coords.ranks :nth-child(even),html.tema-marmo .board-wrap .cg-wrap coords.files :nth-child(even),html.tema-marmo .board-wrap .cg-wrap coords.ranks.black :nth-child(odd),html.tema-marmo .board-wrap .cg-wrap coords.files.black :nth-child(odd) { color:#093d67 }
+html.tema-marmo .board-wrap .cg-wrap coords.ranks :nth-child(odd),html.tema-marmo .board-wrap .cg-wrap coords.files :nth-child(odd),html.tema-marmo .board-wrap .cg-wrap coords.ranks.black :nth-child(even),html.tema-marmo .board-wrap .cg-wrap coords.files.black :nth-child(even) { color:#d5ecf2 }
+html.tema-marmo .board-wrap .cg-wrap coords.files:not(.black) :nth-child(even),html.tema-marmo .board-wrap .cg-wrap coords.files.black :nth-child(odd) { text-shadow:0 0 .24cqw #e3f7ff,0 0 .19cqw #e3f7ff }
+html.tema-marmo .board-wrap .cg-wrap piece { background-size:100%; background-position:center; background-repeat:no-repeat }
+html.tema-marmo .board-wrap cg-board square.last-move { background:#ffe26880 }
+html.tema-marmo .board-wrap cg-board square.selected { background:#f8cb5599; box-shadow:inset 0 0 0 .45cqw #ffe99e }
+html.tema-marmo .board-wrap cg-board square.move-dest { background:radial-gradient(circle,#062e4ccb 0 15%,#e0f6ffcc 16% 18%,transparent 19%) }
+html.tema-marmo .board-wrap cg-board square.move-dest.oc { background:radial-gradient(circle,transparent 58%,#fee493d9 59% 68%,transparent 69%) }
+html.tema-marmo .board-wrap cg-board square.move-dest:hover { background-color:#fffaaf5e }
+html.tema-marmo .board-wrap cg-board square.check { background:radial-gradient(circle,#e94520 12%,#f53629a3 47%,transparent 73%) }
+html.tema-marmo .board-wrap .cg-wrap piece.king.white { background-image:url("../assets/marmo-blu/white-king.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.king.black { background-image:url("../assets/marmo-blu/black-king.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.queen.white { background-image:url("../assets/marmo-blu/white-queen.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.queen.black { background-image:url("../assets/marmo-blu/black-queen.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.bishop.white { background-image:url("../assets/marmo-blu/white-bishop.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.bishop.black { background-image:url("../assets/marmo-blu/black-bishop.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.knight.white { background-image:url("../assets/marmo-blu/white-knight.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.knight.black { background-image:url("../assets/marmo-blu/black-knight.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.rook.white { background-image:url("../assets/marmo-blu/white-rook.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.rook.black { background-image:url("../assets/marmo-blu/black-rook.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.pawn.white { background-image:url("../assets/marmo-blu/white-pawn.svg") }
+html.tema-marmo .board-wrap .cg-wrap piece.pawn.black { background-image:url("../assets/marmo-blu/black-pawn.svg") }
