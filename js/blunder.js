@@ -9,7 +9,7 @@ import { Chessground } from '../vendor/chessground.min.js';
 import { Chess } from '../vendor/chess.js';
 import { PENNELLI, sistemaClic, lampo } from './tema.js';
 import { inParole, maiuscola } from './parole.js';
-import { Lavoratore, valutazioneFinale, mossaDaUci, leggiPgn, giudica, VALORI, NOMI_PEZZI } from './giudizi.js';
+import { Lavoratore, valutazioneFinale, mossaDaUci, leggiPgn, VALORI, NOMI_PEZZI } from './giudizi.js';
 import { aggiornaEsercizi, leggiEsercizi, leggiStato, salvaStato, registra, importante, temiSalvati, wp } from './errori-dati.js';
 import { suona } from './suoni.js';
 
@@ -63,14 +63,35 @@ function mossaPrima(pgnPerId, e) {
   try { const m = leggiPgn(pgn).mosse[e.indice - 1]; return m ? [m.from, m.to] : null; } catch { return null; }
 }
 
-function costruisci() {
+// Preparare le posizioni vuol dire rileggere tutte le partite: ci vogliono secondi (sul telefono
+// molti di più). Il risultato resta in una copia, rifatta solo quando arrivano partite o esercizi nuovi.
+// La chiave non comincia con "scacchi-": non fa parte dei progressi.
+const CHIAVE_COPIA = 'copia-blunder-v1';
+function posizioni() {
   aggiornaEsercizi();
+  const firma = [Object.keys(leggiEsercizi()).length, salvate().length, salvate()[0]?.id, (localStorage.getItem('scacchi-errori-v1:temi2') || '').length].join('|');
+  const copia = leggi(CHIAVE_COPIA, null);
+  if (copia?.firma === firma) return copia.pos;
+  const pos = costruisci();
+  try { localStorage.setItem(CHIAVE_COPIA, JSON.stringify({ firma, pos })); } catch { /* niente spazio: pazienza, si rifà la prossima volta */ }
+  return pos;
+}
+
+// la mossa dell'avversario prima di un esercizio (per evidenziarla)
+let pgnPerId = null;
+function ultimaDi(id) {
+  const e = leggiEsercizi()[id];
+  if (!e) return null;
+  pgnPerId ||= new Map(salvate().map((s) => [s.id, s.pgn]));
+  return mossaPrima(pgnPerId, e);
+}
+
+function costruisci() {
   const esercizi = leggiEsercizi();
   const temi = temiSalvati(esercizi).temi;
   const ha = (e, t) => (temi[e.id] || '').split(',').includes(t);
   const lista = Object.values(esercizi);
   const partite = salvate();
-  const pgnPerId = new Map(partite.map((s) => [s.id, s.pgn]));
   const pos = { pericolo: [], punisci: [], sicura: [], niente: [] };
   const lato = (e) => (e.colore === 'w' ? 1 : -1);
 
@@ -87,17 +108,19 @@ function costruisci() {
     // 🎯 c'era da punire: un pezzo gratis o un matto che non hai visto
     if (e.migliore && (e.tipo === 'cattura' || mattoMio || ha(e, 'pm') || ha(e, 'mm') || ha(e, 'fm')
       || (e.classe === 'persa' && guadagno(e.fen, e.migliore) >= 2))) {
-      pos.punisci.push({ ...base, id: 'q|' + e.id, gruppo: 'punisci', fen: e.fen, ult: () => mossaPrima(pgnPerId, e) });
+      pos.punisci.push({ ...base, id: 'q|' + e.id, gruppo: 'punisci', fen: e.fen, ultEs: true });   // mossa dell'avversario: si cerca solo quando serve
     }
   }
 
   // posizioni tranquille, dalle partite salvate (le più recenti, un po' alla volta)
-  for (const s of partite.slice(0, 120)) {
-    if (pos.sicura.length > 60 && pos.niente.length > 60) break;
+  // ne bastano una trentina per tipo (2 a sessione): leggere tutte le partite era lento
+  for (const s of partite.slice(0, 60)) {
+    if (pos.sicura.length >= 30 && pos.niente.length >= 30) break;
     let p;
     try { p = leggiPgn(s.pgn); } catch { continue; }
     if (!s.val || s.val.length !== p.mosse.length + 1) continue;
-    const giud = giudica(p, s.val);
+    // quanto si perde con ogni mossa, dalle valutazioni già salvate (rigiudicare tutte le mosse era lentissimo)
+    const persa = (i) => Math.max(0, wp(s.val[i], p.mosse[i].colore) - wp(s.val[i + 1], p.mosse[i].colore));
     const io = s.colore[0];
     p.mosse.forEach((m, i) => {
       if (i < 6) return;
@@ -109,7 +132,7 @@ function costruisci() {
       const avv = io === 'w' ? 'b' : 'w';
       if (m.colore === io) {
         // ✅ tua mossa buona che sembra rischiosa: va in una casa attaccata, ma è sicura
-        if (!['migliore', 'ottima', 'buona'].includes(giud[i].classe) || m.piece === 'p') return;
+        if (persa(i) >= 5 || m.piece === 'p') return;   // solo mosse buone
         const pz = new Chess(m.prima).get(m.from);
         if (!pz || pz.type === 'p' || pz.type === 'k' || !g.isAttacked(m.to, avv)) return;
         if (dopo.migliore && guadagno(m.dopo, dopo.migliore) >= 1) return;
@@ -117,7 +140,7 @@ function costruisci() {
           risposta: dopo.migliore, titolo: s.titolo, data: s.data, valPrima: v, numero: `${Math.floor(i / 2) + 1}` });
       } else {
         // 🤷 mossa dell'avversario normale: niente da punire
-        if (giud[i].persa > 3 || !dopo.migliore) return;
+        if (persa(i) > 3 || !dopo.migliore) return;
         if (guadagno(m.dopo, dopo.migliore) >= 1) return;
         // solo quelle che "sembrano" un regalo: va in una casa che attacchi, o prende qualcosa
         const sembra = new Chess(m.dopo).isAttacked(m.to, io) || /x/.test(m.san) || /\+/.test(m.san);
@@ -160,7 +183,7 @@ let tentativi = 0;
 let riconosciuto = false;
 
 function nuovaSessione() {
-  const pos = costruisci();
+  const pos = posizioni();
   const tot = Object.values(pos).reduce((a, l) => a + l.length, 0);
   sessione = scegli(pos);
   risultati = [];
@@ -193,7 +216,7 @@ function avvia() {
   tentativi = 0;
   riconosciuto = false;
   const colore = x.colore === 'w' ? 'white' : 'black';
-  const ult = typeof x.ult === 'function' ? x.ult() : x.ult;
+  const ult = x.ultEs ? ultimaDi(x.es) : x.ult;
   cg.set({ orientation: colore, fen: x.fen, turnColor: colore, lastMove: ult || undefined, check: new Chess(x.fen).inCheck(), movable: { color: undefined, dests: new Map() } });
   cg.setAutoShapes([]);
   const g = new Chess(x.fen);
@@ -522,4 +545,6 @@ document.addEventListener('keydown', (e) => {
 });
 
 disegnaStoria();
-nuovaSessione();
+// prima si disegna la pagina, poi si preparano le posizioni (sul telefono ci vuole un attimo)
+scrivi('info', 'Preparo le posizioni…', ['Le prendo dalle tue partite analizzate.']);
+requestAnimationFrame(() => setTimeout(nuovaSessione, 30));
