@@ -112,9 +112,21 @@
 .blunder-azioni button.no { background: #5a2323; border-color: #a33; color: #f5c6c6; padding: .9em .5em; font-weight: 600; }
 .blunder-azioni button.si:hover { background: #4b6c26; }
 .blunder-azioni button.no:hover { background: #6d2b2b; }
-/* telefono: nell'allenamento blunder la domanda sta sopra a tutto */
+/* i tasti sotto la scacchiera, larghi e alti: due colonne che non escono mai dallo schermo */
+.pagina-blunder .centro > .blunder-azioni { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: .6rem; }
+.pagina-blunder .blunder-azioni button { white-space: normal; min-height: 3rem; font-size: 1rem; line-height: 1.25; }
+.pagina-blunder .blunder-azioni button.si, .pagina-blunder .blunder-azioni button.no { min-height: 3.6rem; font-size: 1.05rem; }
+.pagina-blunder .blunder-azioni button.mezzo { grid-column: auto; }
+.pagina-blunder .centro > .motore { min-height: 1.2em; margin-top: .4rem; font-size: .82rem; color: var(--muto); }
+.pagina-blunder .evalbar[hidden] { display: none; }
+.blunder-domanda { display: none; }
+.blunder-quante { display: flex; align-items: center; gap: .5rem; margin: .6rem 0 .2rem; font-size: .85rem; color: var(--muto); }
+.blunder-quante select { font-size: .9rem; }
+/* telefono: la domanda sta sopra a tutto nel pannello */
 @media (max-width: 760px) {
   .pagina-blunder .pannello > .es-info { order: -5; }
-  .pagina-blunder .pannello > .azioni { order: -4; }
   .pagina-blunder .pannello > .feedback .righe { font-size: .84rem; }
+  /* la domanda si legge anche tra la scacchiera e i tasti */
+  .blunder-domanda { display: block; margin-top: .5rem; font-weight: 600; font-size: .98rem; color: var(--testo-forte); text-align: center; }
+  .blunder-domanda:empty { display: none; }
 }

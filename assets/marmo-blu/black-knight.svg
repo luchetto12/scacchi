@@ -4,12 +4,12 @@
    <linearGradient id="arc" x2="100%" y2="20%"><stop stop-color="#433a37"/><stop offset=".22" stop-color="#a09893"/><stop offset=".58" stop-color="#49433f"/><stop offset="1" stop-color="#161312"/></linearGradient>
    <radialGradient id="orb" cx="30%" cy="24%" r="80%"><stop stop-color="#a09893"/><stop offset=".58" stop-color="#49433f"/><stop offset="1" stop-color="#161312"/></radialGradient>
    <filter id="silk" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="3" stitchTiles="stitch" result="raw"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="2" stitchTiles="stitch" result="raw"/>
     <feColorMatrix in="raw" type="saturate" values="0" result="mono"/>
     <feComposite in="mono" in2="SourceAlpha" operator="in" result="clip"/>
     <feBlend in="SourceGraphic" in2="clip" mode="multiply"/>
    </filter>
-   <g id="shape" stroke="#060506" stroke-linejoin="round" stroke-linecap="round"><path d="M15 44 L34 31 L36 27 L52 16 L56 10 L60 20 C79 28 85 43 84 62 C83 75 82 84 85 91 H26 Q26 75 43 65 L48 57 Q41 54 34 56 L29 58 26 63 20 59 25 55 21 52 15 56 Z" fill="url(#polish)" stroke-width="1.8"/><path d="M41 33 L48 28 Q51 27 52 33 L48 34Z" fill="#060506" stroke-width="0.5"/><path d="M21 45 L26 42 23 47Z" fill="#060506" stroke-width="0.4"/><path d="M42 56 Q61 55 62 41 Q63 56 46 58Z" fill="#060506" stroke-width="0.4"/><path d="M37 89 Q68 56 67 34 Q77 65 64 89Z" fill="#161312" opacity=".14" stroke="none"/></g>
+   <g id="shape" stroke="#060506" stroke-linejoin="round" stroke-linecap="round"><path d="M15 44 L34 31 L36 27 L52 16 L56 10 L60 20 C79 28 85 43 84 62 C83 75 82 84 85 91 H26 Q26 75 43 65 L48 57 Q41 54 34 56 L29 58 26 63 20 59 25 55 21 52 15 56 Z" fill="url(#polish)" stroke-width="1.95"/><path d="M41 33 L48 28 Q51 27 52 33 L48 34Z" fill="#060506" stroke-width="0.5"/><path d="M21 45 L26 42 23 47Z" fill="#060506" stroke-width="0.4"/><path d="M42 56 Q61 55 62 41 Q63 56 46 58Z" fill="#060506" stroke-width="0.4"/><path d="M37 89 Q68 56 67 34 Q77 65 64 89Z" fill="#161312" opacity=".14" stroke="none"/></g>
   </defs>
-  <use href="#shape"/><use href="#shape" filter="url(#silk)" opacity="0.45"/>
+  <use href="#shape"/><use href="#shape" filter="url(#silk)" opacity="0.23"/>
   </svg>

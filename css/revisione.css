@@ -177,3 +177,7 @@
 .giocatore .rating.giu { color: #ff8a7a; }
 .giocatore .vero { font-size: .7rem; color: var(--muto); margin-top: .15rem; }
 .rating-nota { margin: .4rem 0 0; font-size: .74rem; color: var(--muto); line-height: 1.35; }
+
+/* tasto per tornare all'allenamento blunder (fisso in basso: comodo anche sul telefono) */
+.torna-blunder { position: fixed; left: .7rem; bottom: calc(.7rem + env(safe-area-inset-bottom)); z-index: 50; padding: .6em 1em; border-radius: 999px; background: #3a2a1a; border: 1px solid #e8873a; color: var(--testo-forte); text-decoration: none; font-weight: 600; box-shadow: 0 4px 14px #0007; }
+.torna-blunder:hover { background: #4a3520; }

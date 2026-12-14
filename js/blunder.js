@@ -12,16 +12,21 @@ import { inParole, maiuscola } from './parole.js';
 import { Lavoratore, valutazioneFinale, mossaDaUci, leggiPgn, VALORI, NOMI_PEZZI } from './giudizi.js';
 import { aggiornaEsercizi, leggiEsercizi, leggiStato, salvaStato, registra, importante, temiSalvati, wp } from './errori-dati.js';
 import { suona } from './suoni.js';
+import { Motore, vantaggio, testoValutazione } from './motore.js';
 
 const $ = (id) => document.getElementById(id);
 const CHIAVE_VISTI = 'scacchi-blunder-v1:visti';      // id posizione → { n, ok, ultimo }
 const CHIAVE_STORIA = 'scacchi-blunder-v1:storia';    // sessioni finite
 const LIMITE = 'go depth 14 movetime 1200';
-// sul telefono sessioni più corte (8 posizioni invece di 12)
-const COMPOSIZIONE = globalThis.Leggera?.telefono
-  ? { pericolo: 3, punisci: 3, sicura: 1, niente: 1 }
-  : { pericolo: 4, punisci: 4, sicura: 2, niente: 2 };
-const QUANTE = Object.values(COMPOSIZIONE).reduce((a, b) => a + b, 0);
+// Quante posizioni per allenamento: si sceglie sotto il pannello (di base 20 sul PC, 12 sul telefono).
+// Un terzo pericoli, un terzo da punire, il resto tranquille.
+const CHIAVE_QUANTE = 'scacchi-blunder-v1:quante';
+const quante = () => +localStorage.getItem(CHIAVE_QUANTE) || (globalThis.Leggera?.telefono ? 12 : 20);
+function composizione() {
+  const q = quante(), terzo = Math.round(q / 3), calme = q - 2 * terzo;
+  return { pericolo: terzo, punisci: terzo, sicura: Math.ceil(calme / 2), niente: Math.floor(calme / 2) };
+}
+const CHIAVE_IN_CORSO = 'blunder-in-corso';   // sessionStorage: l'allenamento continua se vai a vedere la partita e torni
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 const cg = Chessground($('board'), {
@@ -169,7 +174,7 @@ function scegli(pos) {
     return Math.random() - Math.max(0, 1 - (Date.now() - v.ultimo) / (7 * 864e5));
   };
   const scelte = [];
-  for (const [gruppo, n] of Object.entries(COMPOSIZIONE)) {
+  for (const [gruppo, n] of Object.entries(composizione())) {
     scelte.push(...pos[gruppo].map((x) => [voto(x), x]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, x]) => x));
   }
   // mescola, evitando due posizioni della stessa partita di fila (prova più volte e tiene il miglior ordine)
@@ -210,6 +215,23 @@ function nuovaSessione() {
   avvia();
 }
 
+function ricorda() {
+  try { sessionStorage.setItem(CHIAVE_IN_CORSO, JSON.stringify({ sessione, risultati, n })); } catch { /* niente */ }
+}
+// torni dalla partita: riprendi l'allenamento da dove eri
+function riprendi() {
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem(CHIAVE_IN_CORSO)); } catch { /* niente */ }
+  if (!s?.sessione?.length) return false;
+  sessione = s.sessione; risultati = s.risultati || []; n = s.n || 0;
+  if (risultati[n]) n++;
+  if (n >= sessione.length) { sessionStorage.removeItem(CHIAVE_IN_CORSO); return false; }
+  const pos = posizioni();
+  $('conta').textContent = `${pos.pericolo.length} pericoli · ${pos.punisci.length} da punire · ${pos.sicura.length + pos.niente.length} tranquille`;
+  avvia();
+  return true;
+}
+
 function disegnaPunti() {
   const box = $('punti');
   box.innerHTML = '';
@@ -223,8 +245,11 @@ function disegnaPunti() {
 }
 
 function avvia() {
+  esciAnalisi(false);
+  finito = false;
   x = sessione[n];
   fase = 'domanda';
+  ricorda();
   tentativi = 0;
   riconosciuto = false;
   const colore = x.colore === 'w' ? 'white' : 'black';
@@ -240,6 +265,7 @@ function avvia() {
     const m = mossaDaUci(x.fen, x.mia);
     cg.setAutoShapes([{ orig: m.from, dest: m.to, brush: 'yellow' }]);
     info.querySelector('.es-titolo').textContent = `Vuoi giocare ${inParole(m)}. È sicura?`;
+    $('domanda').textContent = info.querySelector('.es-titolo').textContent;
     scrivi('info', 'Prima di muovere, controlla', [
       'Cosa può fare l\'avversario dopo questa mossa? Prende qualcosa? Dà scacco? Attacca due pezzi?',
       'Il pezzo che sposti resta difeso? Il pezzo che lasci, resta difeso?',
@@ -252,6 +278,7 @@ function avvia() {
     const ul = ult && g.get(ult[1]);
     const testo = ult && ul ? `L'avversario ha mosso ${NOMI[ul.type]} in ${ult[1]}` : 'Tocca a te';
     info.querySelector('.es-titolo').textContent = `${testo}. Ha sbagliato?`;
+    $('domanda').textContent = info.querySelector('.es-titolo').textContent;
     scrivi('info', 'Guarda la sua mossa', [
       'Ha lasciato un pezzo senza difesa? C\'è uno scacco che vince qualcosa? Un matto?',
       'Se c\'è un regalo, dillo: poi dovrai trovare la mossa che lo punisce.',
@@ -268,6 +295,7 @@ const cePericolo = () => x.gruppo === 'pericolo' || x.gruppo === 'punisci';
 
 function rispondi(detto) {
   if (fase !== 'domanda') return;
+  $('domanda').textContent = '';
   const giusto = detto === cePericolo();
   riconosciuto = giusto;
   lampo(giusto ? 'verde' : 'giallo');
@@ -348,6 +376,7 @@ function muovibile(fen) {
 }
 
 async function mossa(da, a) {
+  if (analisi) { mossaAnalisi(da, a); return; }
   const pos = x;
   if (fase === 'risposta') {
     const prima = mossaDaUci(x.fen, x.mia).after;
@@ -477,6 +506,7 @@ function perche2(p, b) {
 function chiudi(ok) {
   if (risultati[n]) return;
   risultati[n] = { gruppo: x.gruppo, ok };
+  ricorda();
   const visti = leggi(CHIAVE_VISTI, {});
   const v = visti[x.id] || { n: 0, ok: 0 };
   visti[x.id] = { n: v.n + 1, ok: v.ok + (ok ? 1 : 0), ultimo: Date.now() };
@@ -493,8 +523,12 @@ function prossima() {
   avvia();
 }
 
+let finito = false;   // sei sul riepilogo di fine allenamento
 function fine() {
+  esciAnalisi(false);
+  finito = true;
   fase = 'fine';
+  sessionStorage.removeItem(CHIAVE_IN_CORSO);
   cg.set({ movable: { color: undefined } });
   cg.setAutoShapes([]);
   const conta = (gr) => { const l = risultati.filter((r) => gr.includes(r.gruppo)); return [l.filter((r) => r.ok).length, l.length]; };
@@ -513,7 +547,7 @@ function fine() {
     `✅ Posizioni tranquille riconosciute: <b>${cal[0]} su ${cal[1]}</b>`,
     consiglio,
   ]);
-  azioni([{ testo: `▶ Altre ${QUANTE} posizioni`, classe: 'largo primario', tasto: 'n', fn: nuovaSessione }]);
+  azioni([{ testo: `▶ Altre ${quante()} posizioni`, classe: 'largo primario', tasto: 'n', fn: nuovaSessione }]);
   disegnaPunti();
   disegnaStoria();
 }
@@ -528,6 +562,113 @@ function disegnaStoria() {
     + '</tbody></table>';
 }
 
+// ───────────────────────── La partita vera ─────────────────────────
+// { id, mossa }: la partita salvata e il punto da aprire nella revisione
+function partitaDi(p) {
+  let id, mossa;
+  if (p.es) {
+    const e = leggiEsercizi()[p.es];
+    if (!e) return null;
+    id = e.partita; mossa = e.indice + 1;
+  } else {
+    const k = p.id.lastIndexOf('|');
+    id = p.id.slice(2, k); mossa = +p.id.slice(k + 1) + 1;
+  }
+  return salvate().some((s) => s.id === id) ? { id, mossa } : null;
+}
+function apriPartita(p) {
+  ricorda();
+  location.href = `revisione.html?partita=${encodeURIComponent(p.id)}&mossa=${p.mossa}&torna=blunder`;
+}
+
+// ───────────────────────── Stockfish: capire il perché ─────────────────────────
+// Muovi tu entrambi i colori; freccia azzurra = mossa migliore, barra = chi sta meglio.
+// Per «è sicura?» si parte dopo la mossa che volevi giocare (← per tornare prima).
+let analisi = null;     // { g: Chess, base, azioni, feedback }
+let motoreAnalisi = null;
+function entraAnalisi() {
+  if (analisi || !x) return;
+  const g = new Chess(x.fen);
+  if (x.mia && (x.gruppo === 'pericolo' || x.gruppo === 'sicura')) { try { g.move({ from: x.mia.slice(0, 2), to: x.mia.slice(2, 4), promotion: x.mia[4] }); } catch { /* niente */ } }
+  analisi = { g, azioni: ultimeAzioni, feedback: [$('feedback').className, $('feedback').innerHTML] };
+  motoreAnalisi ||= new Motore({ onValutazione: valutazioneAnalisi, onStato: (t) => { if (t !== 'pronto' && analisi) $('motore').textContent = t; } });
+  const barra = $('evalbar');
+  barra.hidden = false;
+  barra.classList.toggle('nero-sotto', cg.state.orientation === 'black');
+  barra.classList.toggle('bianco-sotto', cg.state.orientation === 'white');
+  bottoniAnalisi();
+  mostraAnalisi();
+}
+function bottoniAnalisi() {
+  const p = partitaDi(x);
+  const lista = [
+    { testo: '← Indietro', classe: 'mezzo', tasto: 'arrowleft', fn: () => { if (analisi?.g.history().length) { analisi.g.undo(); mostraAnalisi(); } } },
+    { testo: '↩ Torna alla posizione', classe: 'mezzo', tasto: 'escape', fn: () => esciAnalisi(true) },
+    p && { testo: '📖 Partita vera', classe: 'mezzo', fn: () => apriPartita(p) },
+    { testo: 'Prossima →', classe: p ? 'mezzo primario' : 'largo primario', tasto: 'n', fn: () => { esciAnalisi(false); prossima(); } },
+  ].filter(Boolean);
+  const box = $('azioni');
+  box.innerHTML = '';
+  tasti = {};
+  for (const a of lista) {
+    const b = document.createElement('button');
+    b.textContent = a.testo; b.className = a.classe;
+    b.addEventListener('click', a.fn);
+    if (a.tasto) tasti[a.tasto] = a.fn;
+    box.append(b);
+  }
+}
+function mostraAnalisi() {
+  const g = analisi.g;
+  const turno = g.turn() === 'w' ? 'white' : 'black';
+  const dests = new Map();
+  for (const m of g.moves({ verbose: true })) { if (!dests.has(m.from)) dests.set(m.from, []); dests.get(m.from).push(m.to); }
+  const storia = g.history({ verbose: true });
+  const ultima = storia.at(-1);
+  cg.set({ fen: g.fen(), turnColor: turno, check: g.inCheck(), lastMove: ultima ? [ultima.from, ultima.to] : undefined, movable: { color: turno, dests } });
+  cg.setAutoShapes([]);
+  const fine = g.isCheckmate() ? 'Scacco matto' : g.isGameOver() ? 'Patta' : null;
+  scrivi('info', fine || `🔍 Stockfish · tocca al ${turno === 'white' ? 'Bianco' : 'Nero'}`, fine ? [] : [
+    'Freccia azzurra = la mossa migliore. La barra a sinistra dice chi sta meglio.',
+    'Muovi tu entrambi i colori per vedere cosa succede. ← torna indietro di una mossa.',
+  ]);
+  if (fine) { $('motore').textContent = fine; return; }
+  $('motore').textContent = 'Stockfish ragiona…';
+  motoreAnalisi.analizza(g.fen());
+}
+function valutazioneAnalisi(v) {
+  if (!analisi || v.fen !== analisi.g.fen()) return;
+  const quota = (vantaggio(v) + 1) / 2;
+  $('evalbar-bianco').style.height = (quota * 100).toFixed(1) + '%';
+  const num = $('evalbar-num');
+  num.textContent = testoValutazione(v);
+  const biancoMeglio = v.matto != null ? v.matto > 0 : v.cp >= 0;
+  const biancoSotto = cg.state.orientation === 'white';
+  num.className = 'evalbar-num ' + (biancoMeglio === biancoSotto ? 'basso' : 'alto') + (biancoMeglio ? ' su-bianco' : ' su-nero');
+  const m = v.miglioreUci && mossaDaUci(v.fen, v.miglioreUci);
+  $('motore').textContent = `Stockfish · profondità ${v.profondita} · ${testoValutazione(v)}${m ? ' · migliore: ' + inParole(m) : ''}`;
+  if (m && v.profondita >= 8) cg.setAutoShapes([{ orig: m.from, dest: m.to, brush: 'blue' }]);
+}
+function mossaAnalisi(da, a) {
+  const g = analisi.g;
+  try { g.move({ from: da, to: a, promotion: 'q' }); } catch { /* mossa non valida */ }
+  mostraAnalisi();
+}
+// esci dall'analisi; se «torna» rimette la posizione com'era, con la spiegazione di prima
+function esciAnalisi(torna) {
+  if (!analisi) return;
+  const A = analisi;
+  analisi = null;
+  $('evalbar').hidden = true;
+  $('motore').textContent = '';
+  cg.setAutoShapes([]);
+  if (!torna) return;
+  cg.set({ fen: x.fen, turnColor: x.colore === 'w' ? 'white' : 'black', lastMove: undefined, check: new Chess(x.fen).inCheck(), movable: { color: undefined, dests: new Map() } });
+  $('feedback').className = A.feedback[0];
+  $('feedback').innerHTML = A.feedback[1];
+  azioni(A.azioni);
+}
+
 // ───────────────────────── Interfaccia ─────────────────────────
 function scrivi(classe, titolo, righe = []) {
   const f = $('feedback');
@@ -537,10 +678,22 @@ function scrivi(classe, titolo, righe = []) {
 }
 
 let tasti = {};
+// quando la posizione è chiusa (giusta o sbagliata) si aggiungono sempre:
+// 🔍 Stockfish (per capire il perché) e 📖 la partita vera
+let ultimeAzioni = [];
 function azioni(lista) {
+  ultimeAzioni = lista;
   const box = $('azioni');
   box.innerHTML = '';
   tasti = {};
+  const chiusa = x && (risultati[n] || fase === 'fine') && !finito;
+  if (chiusa) {
+    const extra = [{ testo: '🔍 Stockfish', classe: 'mezzo', tasto: 's', fn: entraAnalisi }];
+    const p = partitaDi(x);
+    if (p) extra.push({ testo: '📖 Partita vera', classe: 'mezzo', fn: () => apriPartita(p) });
+    else extra[0].classe = 'largo';
+    lista = [...lista, ...extra];
+  }
   for (const a of lista) {
     const b = document.createElement('button');
     b.textContent = a.testo;
@@ -551,7 +704,7 @@ function azioni(lista) {
   }
 }
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest?.('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase() === 'enter' ? 'n' : e.key.toLowerCase();
   if (tasti[k]) { e.preventDefault(); tasti[k](); }
 });
@@ -559,4 +712,11 @@ document.addEventListener('keydown', (e) => {
 disegnaStoria();
 // prima si disegna la pagina, poi si preparano le posizioni (sul telefono ci vuole un attimo)
 scrivi('info', 'Preparo le posizioni…', ['Le prendo dalle tue partite analizzate.']);
-requestAnimationFrame(() => setTimeout(nuovaSessione, 30));
+requestAnimationFrame(() => setTimeout(() => { if (!riprendi()) nuovaSessione(); }, 30));
+
+// scelta di quante posizioni: se non hai ancora risposto a niente riparte subito, se no dal prossimo allenamento
+$('quante').value = String(quante());
+$('quante').addEventListener('change', () => {
+  localStorage.setItem(CHIAVE_QUANTE, $('quante').value);
+  if (!risultati.length || finito) nuovaSessione();
+});

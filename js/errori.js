@@ -14,7 +14,7 @@ import { inizia, avvia as avviaScan, pausa, controlla } from './auto-analisi.js'
 import { Motore, vantaggio, testoValutazione } from './motore.js';
 
 const $ = (id) => document.getElementById(id);
-if (globalThis.Leggera?.telefono && $('blunder-quante')) $('blunder-quante').textContent = '8';   // sul telefono l'allenamento blunder è più corto
+if ($('blunder-quante')) $('blunder-quante').textContent = localStorage.getItem('scacchi-blunder-v1:quante') || (globalThis.Leggera?.telefono ? '12' : '20');   // quante posizioni per allenamento (si sceglie nella pagina)
 const LIMITE_PROVA = 'go depth 14 movetime 1200';
 const TOLLERANZA = 4;   // probabilità persa (%) entro cui una mossa diversa conta come giusta
 

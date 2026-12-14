@@ -55,15 +55,26 @@
     <section class="centro">
       <div class="punti" id="punti"></div>
       <div class="tavolo">
+        <div class="evalbar" id="evalbar" title="Valutazione di Stockfish" hidden>
+          <div class="evalbar-bianco" id="evalbar-bianco"></div>
+          <div class="evalbar-meta"></div>
+          <span class="evalbar-num" id="evalbar-num"></span>
+        </div>
         <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
       </div>
+      <!-- i tasti stanno sotto la scacchiera: sul telefono si premono col pollice -->
+      <div class="blunder-domanda" id="domanda"></div>
+      <div class="azioni blunder-azioni" id="azioni"></div>
+      <div class="motore" id="motore"></div>
     </section>
 
     <section class="pannello">
       <div class="es-info" id="es-info"></div>
       <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-      <div class="azioni blunder-azioni" id="azioni"></div>
-      <p class="aiuto">1 / 2 = rispondi · N / Invio = prossima</p>
+      <label class="blunder-quante">Posizioni per allenamento
+        <select id="quante"><option>8</option><option>12</option><option>20</option><option>30</option></select>
+      </label>
+      <p class="aiuto">1 / 2 = rispondi · N / Invio = prossima · S = Stockfish · ← = indietro</p>
     </section>
   </main>
 

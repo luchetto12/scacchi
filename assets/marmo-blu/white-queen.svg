@@ -4,12 +4,12 @@
    <linearGradient id="arc" x2="100%" y2="20%"><stop stop-color="#f1e0cf"/><stop offset=".22" stop-color="#fff9ef"/><stop offset=".58" stop-color="#f7e9d9"/><stop offset="1" stop-color="#d1bda7"/></linearGradient>
    <radialGradient id="orb" cx="30%" cy="24%" r="80%"><stop stop-color="#fff9ef"/><stop offset=".58" stop-color="#f7e9d9"/><stop offset="1" stop-color="#d1bda7"/></radialGradient>
    <filter id="silk" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="3" stitchTiles="stitch" result="raw"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="2" stitchTiles="stitch" result="raw"/>
     <feColorMatrix in="raw" type="saturate" values="0" result="mono"/>
     <feComposite in="mono" in2="SourceAlpha" operator="in" result="clip"/>
     <feBlend in="SourceGraphic" in2="clip" mode="multiply"/>
    </filter>
-   <g id="shape" stroke="#100e0d" stroke-linejoin="round" stroke-linecap="round"><path d="M27 81 Q27 65 14 44 L36 57 36 22 50 54 64 22 64 57 86 44 Q73 65 73 81 L75 91 H25Z" fill="url(#polish)" stroke-width="1.8"/><circle cx="13.5" cy="44" r="5.25" fill="url(#orb)" stroke-width="1.85"/><circle cx="36" cy="21.5" r="5.25" fill="url(#orb)" stroke-width="1.85"/><circle cx="64" cy="21.5" r="5.25" fill="url(#orb)" stroke-width="1.85"/><circle cx="86.5" cy="44" r="5.25" fill="url(#orb)" stroke-width="1.85"/><path d="M27 76 Q50 64 73 76 L75 91 H25Z" fill="url(#arc)" stroke-width="1.8"/><path d="M28 76 L36 81 26 86 M72 76 L64 81 74 86 M42 80 L50 75 58 80 50 85Z" fill="none" stroke-width="1.65"/></g>
+   <g id="shape" stroke="#100e0d" stroke-linejoin="round" stroke-linecap="round"><path d="M27 81 Q27 65 14 44 L36 57 36 22 50 54 64 22 64 57 86 44 Q73 65 73 81 L75 91 H25Z" fill="url(#polish)" stroke-width="1.95"/><circle cx="13.5" cy="44" r="5.25" fill="url(#orb)" stroke-width="1.95"/><circle cx="36" cy="21.5" r="5.25" fill="url(#orb)" stroke-width="1.95"/><circle cx="64" cy="21.5" r="5.25" fill="url(#orb)" stroke-width="1.95"/><circle cx="86.5" cy="44" r="5.25" fill="url(#orb)" stroke-width="1.95"/><path d="M27 76 Q50 64 73 76 L75 91 H25Z" fill="url(#arc)" stroke-width="1.95"/><path d="M28 76 L36 81 26 86 M72 76 L64 81 74 86 M42 80 L50 75 58 80 50 85Z" fill="none" stroke-width="1.65"/></g>
   </defs>
-  <use href="#shape"/><use href="#shape" filter="url(#silk)" opacity="0.19"/>
+  <use href="#shape"/><use href="#shape" filter="url(#silk)" opacity="0.10"/>
   </svg>
