@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script src="js/compatta.js"></script>
+  <script src="js/leggera.js"></script>
+  <script src="js/disco.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Scacchi">
+  <meta name="theme-color" content="#161512">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icona-180.png">
+  <link rel="icon" href="assets/icona-180.png">
+  <script src="js/pwa.js"></script>
+  <title>Scacchi · Allenamento blunder</title>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pezzi.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/errori.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body class="pagina-blunder">
+  <header class="top">
+    <h1>🎯 Allenamento blunder</h1>
+    <nav class="menu">
+      <a href="index.html">Aperture</a>
+      <a href="sfida.html">Sfida</a>
+      <a href="revisione.html">Revisione partita</a>
+      <a href="errori.html" class="attivo">I miei errori</a>
+      <a href="allena.html">Allenamento</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="linee tipi" aria-label="Come funziona">
+      <a class="torna-errori" href="errori.html">← Torna a «I miei errori»</a>
+      <h3>Come funziona</h3>
+      <ul class="blunder-regole">
+        <li>⚠️ <b>Pericolo</b>: vuoi giocare una mossa. È sicura?</li>
+        <li>🎯 <b>Punisci</b>: l'avversario ha appena mosso. Ha sbagliato?</li>
+        <li>Prima rispondi, poi <b>fai vedere</b> la mossa sulla scacchiera.</li>
+        <li>Le posizioni vengono dalle tue partite. Alcune sono tranquille: non c'è sempre un trucco.</li>
+      </ul>
+      <p class="tipi-nota" id="conta"></p>
+      <h3>Ultimi allenamenti</h3>
+      <div id="storia" class="blunder-storia"></div>
+    </aside>
+
+    <section class="centro">
+      <div class="punti" id="punti"></div>
+      <div class="tavolo">
+        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
+      </div>
+    </section>
+
+    <section class="pannello">
+      <div class="es-info" id="es-info"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="azioni blunder-azioni" id="azioni"></div>
+      <p class="aiuto">1 / 2 = rispondi · N / Invio = prossima</p>
+    </section>
+  </main>
+
+  <script type="module" src="js/blunder.js"></script>
+  <script type="module" src="js/stile.js"></script>
+  <script type="module" src="js/backup.js"></script>
+</body>
+</html>

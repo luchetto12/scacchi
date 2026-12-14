@@ -89,3 +89,32 @@
 .sotto-tavolo #btn-prossimo { margin-left: auto; padding: .6em 1.4em; font-weight: 600; }
 .sotto-tavolo #btn-prossimo[hidden] { display: none; }
 .sotto-tavolo .motore { flex-basis: 100%; }
+
+/* ── Allenamento blunder ────────────────────── */
+.vai-blunder { display: flex; flex-direction: column; gap: .15rem; margin: 0 .7rem .7rem; padding: .6rem .7rem; border-radius: var(--raggio); background: #3a2a1a; border: 1px solid #e8873a; color: var(--testo-forte); text-decoration: none; }
+.vai-blunder:hover { background: #4a3520; }
+.vai-blunder small { font-size: .74rem; color: #f0c9a4; line-height: 1.3; }
+.torna-errori { display: block; margin: .2rem .9rem .6rem; font-size: .82rem; color: var(--muto); text-decoration: none; }
+.torna-errori:hover { color: var(--testo-forte); }
+.blunder-regole { margin: .3rem .9rem .5rem; padding-left: 1rem; font-size: .84rem; line-height: 1.4; }
+.blunder-regole li + li { margin-top: .3rem; }
+.blunder-storia { margin: .3rem .9rem; }
+.blunder-storia table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.blunder-storia th, .blunder-storia td { padding: .2rem .3rem; text-align: center; border-bottom: 1px solid #3a3835; }
+.blunder-storia td:first-child, .blunder-storia th:first-child { text-align: left; color: var(--muto); }
+.punti { display: flex; gap: .35rem; justify-content: center; margin: 0 0 .5rem; flex-wrap: wrap; }
+.punto { width: .8rem; height: .8rem; border-radius: 50%; background: #3a3835; }
+.punto.ora { box-shadow: 0 0 0 2px var(--blu); }
+.punto.ok { background: var(--verde); }
+.punto.no { background: #c0392b; }
+.blunder-azioni button.largo { grid-column: 1 / -1; }
+.blunder-azioni button.si { background: #3e5a1f; border-color: var(--verde); color: #e3f5c8; padding: .9em .5em; font-weight: 600; }
+.blunder-azioni button.no { background: #5a2323; border-color: #a33; color: #f5c6c6; padding: .9em .5em; font-weight: 600; }
+.blunder-azioni button.si:hover { background: #4b6c26; }
+.blunder-azioni button.no:hover { background: #6d2b2b; }
+/* telefono: nell'allenamento blunder la domanda sta sopra a tutto */
+@media (max-width: 760px) {
+  .pagina-blunder .pannello > .es-info { order: -5; }
+  .pagina-blunder .pannello > .azioni { order: -4; }
+  .pagina-blunder .pannello > .feedback .righe { font-size: .84rem; }
+}
