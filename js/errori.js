@@ -399,8 +399,10 @@ function vuoto() {
   $('es-info').innerHTML = '';
   const f = $('feedback');
   f.className = 'feedback fine vuoto-box';
-  if (!Object.keys(esercizi).length) {
-    f.innerHTML = '<strong>Nessun errore ancora</strong><p>Sto analizzando le tue partite di chess.com (guarda il riquadro a sinistra): gli errori compaiono qui man mano.</p>';
+  if (!base().length) {
+    const lievi = Object.keys(esercizi).length;
+    f.innerHTML = lievi ? `<strong>Nessun errore grave finora</strong><p>Per ora solo ${lievi} ${lievi === 1 ? 'errore leggero' : 'errori leggeri'}: per vederli togli la spunta «Solo quelli che fanno perdere».</p>`
+      : '<strong>Nessun errore ancora</strong><p>Gli errori compaiono qui man mano che le tue partite di chess.com vengono analizzate. Nel riquadro «Analizza» vedi a che punto sono.</p>';
     $('btn-prossimo').hidden = true;
   } else {
     f.innerHTML = `<strong>🎉 Niente da ripassare per oggi${filtro !== 'tutti' ? ' in questo tipo' : ''}!</strong><p>Torna domani, oppure allenati lo stesso sugli altri ${tot} esercizi.</p>`;
@@ -529,7 +531,8 @@ const avvisi = {
     $('sync').className = 'sync ' + tipo;
     const btn = $('btn-sync');
     btn.hidden = restanti == null && tipo === 'lavoro';   // mentre scarica l'elenco
-    if (attivo) { btn.textContent = '⏸ Pausa'; btn.title = 'Ferma l\'analisi (puoi riprendere quando vuoi)'; azioneSync = pausa; }
+    if (tipo === 'nome') { btn.textContent = '👤 Scrivi il nome'; btn.title = ''; azioneSync = () => window.apriBenvenuto?.(); }
+    else if (attivo) { btn.textContent = '⏸ Pausa'; btn.title = 'Ferma l\'analisi (puoi riprendere quando vuoi)'; azioneSync = pausa; }
     else if (restanti) { btn.textContent = '▶ Analizza'; btn.title = 'Analizza le partite che mancano, dalla più recente'; azioneSync = avviaScan; }
     else { btn.textContent = '🔄 Controlla'; btn.title = 'Cerca partite nuove su chess.com'; azioneSync = controlla; }
   },
@@ -551,7 +554,11 @@ if (filtro === 'forchetta') filtro = 'tema:f';
 if (!['tutti', 'decisivo'].includes(filtro) && !TIPI[filtro] && !(filtro.startsWith('tema:') && TEMI[filtro[5]])) filtro = 'tutti';
 disegnaTipi();
 prossimo();
-inizia(avvisi);
+inizia(avvisi).then(() => {
+  if (!sessionStorage.getItem('prima-analisi')) return;   // arrivi dal benvenuto: si parte subito
+  sessionStorage.removeItem('prima-analisi');
+  avviaScan();
+});
 // quante forchette di cavallo e inchiodature hai subito: si contano con calma, a pagina già pronta
 for (const [i, t] of [cavallo, inchiodature].entries()) {
   setTimeout(() => { $(`${t.id}-quante`).textContent = ` · ${t.subite(esercizi).length} subite per un tuo errore`; }, 600 + i * 400);

@@ -13,11 +13,14 @@ const CHIAVE_ULTIMA = 'scacchi-errori-v1:ultima';      // ora di fine della part
 const CACHE_MESI = 'chesscom-mesi';                     // copia dei mesi passati di chess.com (non fa parte dei progressi)
 
 const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
-export const utente = () => (localStorage.getItem(CHIAVE_UTENTE) || 'lkk1223').trim();
+export const utente = () => (localStorage.getItem(CHIAVE_UTENTE) || '').trim();
 
 const idPartita = (p) => p.tag.Link || `${p.tag.Date}|${p.tag.White}|${p.tag.Black}|${p.mosse.map((m) => m.san).join(' ')}`;
 const titolo = (p) => `${p.tag.White || 'Bianco'} – ${p.tag.Black || 'Nero'}  ${p.tag.Result || ''}`;
 const linkDi = (g) => /\[Link "([^"]+)"\]/.exec(g.pgn)?.[1] || g.url;
+// chess.com ha cambiato il codice nel PGN (prima un numero, ora un codice lungo); l'indirizzo ha ancora il numero:
+// si guardano tutti e due, se no le partite già analizzate sembrano nuove
+const eFatta = (f, g) => f.has(linkDi(g)) || f.has(g.url);
 // il PGN di chess.com ha l'orologio dopo ogni mossa: lo togliamo per occupare meno spazio
 const compatta = (pgn) => pgn.replace(/\{[^}]*\}/g, ' ').replace(/\s\d+\.\.\.\s/g, ' ').replace(/[ \t]+/g, ' ');
 
@@ -38,7 +41,7 @@ function salva(s) {
   elenco.push(s);
   elenco.sort((a, b) => (b.data || '').localeCompare(a.data || ''));   // dalla più recente
   // tiene tutte le partite; solo se il browser è proprio pieno tiene le più recenti (gli esercizi restano comunque)
-  for (let max = elenco.length; max > 10; max -= 25) {
+  for (let max = elenco.length; max > 0; max -= 25) {
     try { localStorage.setItem(CHIAVE_SALVATE, JSON.stringify(elenco.slice(0, max))); break; } catch { /* troppo grande: riprova con meno */ }
   }
   const fatte = new Set(leggi(CHIAVE_FATTE, []));
@@ -86,24 +89,25 @@ const ultima = () => +localStorage.getItem(CHIAVE_ULTIMA) || 0;
 const nuove = () => (fermo || leggera ? [] : daFare().filter((g) => g.end_time > ultima()));
 const codaOra = () => (attiva ? daFare() : nuove());
 
-const daFare = () => { const f = giaFatte(); return (partite || []).filter((g) => !f.has(linkDi(g))); };
+const daFare = () => { const f = giaFatte(); return (partite || []).filter((g) => !eFatta(f, g)); };
 const annuncia = (testo, tipo) => avvisi?.aggiorna({ testo, tipo, attivo: attiva || inCorso, restanti: partite ? daFare().length : null });
 
 function riepilogo() {
   const n = daFare().length, tot = partite.length;
   if (!n) annuncia(`Tutte le tue ${tot} partite sono analizzate ✓`, 'ok');
-  else annuncia(`${tot - n === 1 ? '1 partita analizzata' : `${tot - n} partite analizzate`} su ${tot} · ne mancano ${n}. ${attiva ? '' : leggera ? 'Modalità leggera: analizzo solo se premi ▶ (le analisi arrivano dal computer).' : 'Le nuove le analizzo da solo; premi ▶ per fare anche le vecchie.'}`, attiva ? 'lavoro' : 'pausa');
+  else annuncia(`${tot - n === 1 ? '1 partita analizzata' : `${tot - n} partite analizzate`} su ${tot} · ne mancano ${n}. ${attiva ? '' : leggera ? 'Modalità leggera: analizzo solo quando premi ▶.' : 'Le nuove le analizzo da solo; premi ▶ per fare anche le vecchie.'}`, attiva ? 'lavoro' : 'pausa');
 }
 
 // Da chiamare all'apertura della pagina (e col tasto "Controlla").
 export async function inizia(a) {
   avvisi = a;
+  if (!utente()) { annuncia('Dimmi come ti chiami su chess.com: cerco i tuoi errori nelle tue partite.', 'nome'); return; }
   try {
     partite = null;
     partite = await scaricaTutte(utente(), (t) => annuncia(t, 'lavoro'));
     if (!localStorage.getItem(CHIAVE_ULTIMA)) {   // prima volta: si parte dalla più recente già analizzata
       const f = giaFatte();
-      const gia = partite.filter((g) => f.has(linkDi(g)));
+      const gia = partite.filter((g) => eFatta(f, g));
       localStorage.setItem(CHIAVE_ULTIMA, (gia[0] || partite[0])?.end_time || 0);
     }
     riepilogo();

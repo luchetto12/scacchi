@@ -976,7 +976,7 @@ document.addEventListener('keydown', (e) => {
   else if (k.toLowerCase() === 'e') prossimoErrore();
 });
 
-$('utente').value = localStorage.getItem(CHIAVE_UTENTE) || 'lkk1223';
+$('utente').value = localStorage.getItem(CHIAVE_UTENTE) || '';
 disegnaSalvate();
 
 // Arrivi da "I miei errori": revisione.html?partita=<id>&mossa=<n> apre la partita in quel punto

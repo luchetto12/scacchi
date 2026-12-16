@@ -264,7 +264,7 @@ function nuovaSessione() {
     return;
   }
   if (sessione.length < 4 && !SOLO) {
-    scrivi('info', 'Servono più partite analizzate', ['Le posizioni arrivano dalle tue partite analizzate: apri «I miei errori» e lascia che l\'analisi vada avanti.']);
+    scrivi('info', 'Servono più partite analizzate', ['Le posizioni arrivano dalle tue partite analizzate: apri «I miei errori» e premi «▶ Analizza».']);
     azioni([]);
     return;
   }

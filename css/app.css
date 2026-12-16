@@ -296,3 +296,14 @@ cg-board square.premove-dest { background: radial-gradient(rgba(30, 136, 229, .5
 cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, transparent 79%, rgba(30, 136, 229, .5) 80%); }
 
 .backup-menu button[hidden] { display: none; }
+
+/* Schermata di benvenuto (prima apertura dell'app pubblicata) */
+.benvenuto { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 1rem; padding-top: calc(1rem + env(safe-area-inset-top)); overflow: auto; background: rgba(10, 10, 8, .88); }
+.benvenuto-carta { display: flex; flex-direction: column; gap: .7rem; width: 100%; max-width: 25rem; padding: 1.4rem; border-radius: 12px; background: var(--bg2, #262421); box-shadow: 0 12px 40px rgba(0, 0, 0, .5); line-height: 1.4; }
+.benvenuto-carta h2, .benvenuto-carta p { margin: 0; }
+.benvenuto-carta label { margin-top: .3rem; font-weight: 600; }
+.benvenuto-carta input { font: inherit; font-size: 1.05rem; padding: .7rem .8rem; border-radius: 8px; border: 1px solid #55524d; background: #161512; color: #fff; }
+.benvenuto-carta button { padding: .75rem 1rem; }
+.benvenuto-errore { color: #ff9a8a; font-size: .9rem; }
+.benvenuto-errore:empty { display: none; }
+.benvenuto-nota { font-size: .8rem; color: var(--muto); text-align: center; }

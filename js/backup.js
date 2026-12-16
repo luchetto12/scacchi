@@ -2,6 +2,7 @@
 // finisce in un file .json che puoi tenere sul computer e ricaricare quando vuoi.
 
 import { suoniAttivi, impostaSuoni, suona } from './suoni.js';
+import { pubblicata, serveBenvenuto, apriBenvenuto, ricominciaDaZero } from './benvenuto.js';
 
 const PREFISSO = 'scacchi-';
 
@@ -54,7 +55,7 @@ if (top) {
       <span class="voce voce-backup">Progressi</span>
       <button type="button" data-a="salva">⬇ Salva backup</button>
       <button type="button" data-a="carica">⬆ Carica backup</button>
-      <button type="button" data-a="computer" hidden>📥 Prendi i progressi dal computer</button>
+      <button type="button" data-a="zero" hidden title="Cancella partite, errori e progressi da questo dispositivo">🗑 Ricomincia da zero</button>
       <input type="file" accept=".json,application/json" hidden>
     </div>`;
   const btn = box.querySelector('.backup-btn');
@@ -64,12 +65,10 @@ if (top) {
   btn.addEventListener('click', () => apri(menu.hidden));
   menu.querySelector('[data-a="salva"]').addEventListener('click', () => { apri(false); salvaBackup(); });
   menu.querySelector('[data-a="carica"]').addEventListener('click', () => { apri(false); input.click(); });
-  // solo nell'app pubblicata per il telefono: riprende i progressi pubblicati dal computer
-  const bc = menu.querySelector('[data-a="computer"]');
-  if (window.prendiProgressi) {
-    bc.hidden = false;
-    bc.addEventListener('click', () => { apri(false); if (confirm('Prendere i progressi pubblicati dal computer? Quelli che hai fatto sul telefono verranno sostituiti.')) window.prendiProgressi(); });
-  }
+  // solo nell'app pubblicata: sul computer di casa i progressi stanno anche nel file del server
+  const bz = menu.querySelector('[data-a="zero"]');
+  bz.hidden = !pubblicata;
+  bz.addEventListener('click', () => { apri(false); ricominciaDaZero(); });
   const bl = menu.querySelector('[data-a="leggera"]');
   bl.textContent = window.Leggera?.attiva ? '🪶 Modalità leggera: accesa' : '🪶 Modalità leggera: spenta';
   bl.addEventListener('click', () => { window.Leggera.imposta(!window.Leggera.attiva); location.reload(); });
@@ -83,4 +82,6 @@ if (top) {
   const pezzi = document.querySelector('.scelta-pezzi');
   if (pezzi) menu.querySelector('.voce').after(pezzi); else menu.querySelector('.voce').remove();
   top.append(box);
+  if (serveBenvenuto()) apriBenvenuto(() => input.click());
+  window.apriBenvenuto = () => apriBenvenuto(() => input.click());
 }

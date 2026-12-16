@@ -3,3 +3,5 @@ dati/
 .claude/
 tools/report/
 *.prima.js
+# i progressi personali non si pubblicano
+progressi-*.json
