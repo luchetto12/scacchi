@@ -130,3 +130,12 @@
   .blunder-domanda { display: block; margin-top: .5rem; font-weight: 600; font-size: .98rem; color: var(--testo-forte); text-align: center; }
   .blunder-domanda:empty { display: none; }
 }
+
+/* Forchette di cavallo: chi la fa, com'è andata in partita, conteggio */
+.cavallo-chi { display: inline-block; margin-bottom: .5rem; padding: .25rem .6rem; border-radius: 6px; font-size: .82rem; font-weight: 600; color: #fff; }
+.cavallo-chi.tu { background: #3d6b22; }
+.cavallo-chi.lui { background: #8a3030; }
+.cavallo-vera { margin-top: .5rem; padding: .45rem .6rem; border-left: 3px solid #e8873a; background: rgba(232, 135, 58, .12); font-size: .88rem; line-height: 1.35; }
+.cavallo-conta { width: 100%; border-collapse: collapse; margin-bottom: .5rem; }
+.cavallo-conta th, .cavallo-conta td { padding: .2rem .3rem; text-align: right; }
+.cavallo-conta th:first-child, .cavallo-conta td:first-child { text-align: left; }

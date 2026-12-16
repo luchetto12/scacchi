@@ -12,11 +12,15 @@ import { inParole, maiuscola } from './parole.js';
 import { Lavoratore, valutazioneFinale, mossaDaUci, leggiPgn, VALORI, NOMI_PEZZI } from './giudizi.js';
 import { aggiornaEsercizi, leggiEsercizi, leggiStato, salvaStato, registra, importante, temiSalvati, wp } from './errori-dati.js';
 import { suona } from './suoni.js';
+import { forchettaCavallo, forchetteSubite, inParoleForchetta, coppiaFrequente, leggiPartite, salvaLette, forchetteLette } from './cavallo.js';
 import { Motore, vantaggio, testoValutazione } from './motore.js';
 
 const $ = (id) => document.getElementById(id);
 const CHIAVE_VISTI = 'scacchi-blunder-v1:visti';      // id posizione → { n, ok, ultimo }
-const CHIAVE_STORIA = 'scacchi-blunder-v1:storia';    // sessioni finite
+// blunder.html?solo=cavallo = «Forchette di cavallo»: quelle subite (pericolo), quelle tue fatte o sfuggite
+// (punisci) e quelle finte (sicura/niente). Stesse regole e stessa pagina, storico a parte.
+const CAVALLO = new URLSearchParams(location.search).get('solo') === 'cavallo';
+const CHIAVE_STORIA = CAVALLO ? 'scacchi-cavallo-v1:storia' : 'scacchi-blunder-v1:storia';    // sessioni finite
 const LIMITE = 'go depth 14 movetime 1200';
 // Quante posizioni per allenamento: si sceglie sotto il pannello (di base 20 sul PC, 12 sul telefono).
 // Un terzo pericoli, un terzo da punire, il resto tranquille.
@@ -24,9 +28,13 @@ const CHIAVE_QUANTE = 'scacchi-blunder-v1:quante';
 const quante = () => +localStorage.getItem(CHIAVE_QUANTE) || (globalThis.Leggera?.telefono ? 12 : 20);
 function composizione() {
   const q = quante(), terzo = Math.round(q / 3), calme = q - 2 * terzo;
+  if (CAVALLO) {
+    const finte = Math.round(q / 4), vere = q - finte;
+    return { pericolo: Math.ceil(vere / 2), punisci: Math.floor(vere / 2), sicura: Math.ceil(finte / 2), niente: Math.floor(finte / 2) };
+  }
   return { pericolo: terzo, punisci: terzo, sicura: Math.ceil(calme / 2), niente: Math.floor(calme / 2) };
 }
-const CHIAVE_IN_CORSO = 'blunder-in-corso';   // sessionStorage: l'allenamento continua se vai a vedere la partita e torni
+const CHIAVE_IN_CORSO = CAVALLO ? 'cavallo-in-corso' : 'blunder-in-corso';   // sessionStorage: l'allenamento continua se vai a vedere la partita e torni
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 const cg = Chessground($('board'), {
@@ -78,6 +86,7 @@ function mossaPrima(pgnPerId, e) {
 const CHIAVE_COPIA = 'copia-blunder-v1';
 function posizioni() {
   aggiornaEsercizi();
+  if (CAVALLO) return costruisciCavallo();
   const firma = [Object.keys(leggiEsercizi()).length, salvate().length, salvate()[0]?.id, (localStorage.getItem('scacchi-errori-v1:temi2') || '').length].join('|');
   const copia = leggi(CHIAVE_COPIA, null);
   if (copia?.firma === firma) return copia.pos;
@@ -162,6 +171,39 @@ function costruisci() {
   return pos;
 }
 
+// 🐴 Forchette di cavallo: subite (dai tuoi errori), tue (fatte o sfuggite) e finte, dalle partite lette
+function costruisciCavallo() {
+  const esercizi = leggiEsercizi(), subite = forchetteSubite(esercizi), l = forchetteLette(salvate());
+  const pos = { pericolo: [], punisci: [], sicura: [], niente: [], coppia: coppiaFrequente(subite), conta: l.conta, partite: l.partite };
+  for (const { e } of subite) {
+    pos.pericolo.push({ id: 'c|' + e.id, gruppo: 'pericolo', titolo: e.titolo, data: e.data, colore: e.colore, es: e.id, valPrima: e.valPrima,
+      migliore: e.migliore, numero: e.numero, fen: e.fen, mia: uciDi(e.giocata), risposta: e.valDopo.migliore });
+  }
+  for (const y of l.pos) {
+    const id = y.id.slice(2);
+    pos[y.gruppo].push(y.gruppo === 'punisci' && esercizi[id] ? { ...y, es: id } : y);
+  }
+  return pos;
+}
+
+// cosa è successo davvero nella partita, e chi era a muovere: tu o l'avversario
+function inPartita(p) {
+  const q = partitaDi(p), s = q && salvate().find((y) => y.id === q.id);
+  if (!s) return '';
+  let mosse;
+  try { mosse = leggiPgn(s.pgn).mosse; } catch { return ''; }
+  const mia = mosse[q.mossa - 1], sua = mosse[q.mossa];
+  const parole = (m) => inParole(mossaDaUci(m.prima, m.from + m.to + (m.promotion || '')));
+  const fork = (m) => forchettaCavallo(m.prima, m.from + m.to)?.vera;
+  if (p.gruppo === 'pericolo') {
+    if (!sua) return '📖 In partita: la forchetta era dell\'avversario, ma la partita è finita lì.';
+    return fork(sua) ? `📖 In partita: l'avversario ti ha fatto la forchetta (${parole(sua)}).`
+      : `📖 In partita: la forchetta era dell'avversario, ma non l'ha vista (ha giocato ${parole(sua)}).`;
+  }
+  if (p.gruppo === 'punisci') return fork(mia) ? '📖 In partita: la forchetta era tua e l\'hai fatta!' : `📖 In partita: la forchetta era tua, ma ti è sfuggita (hai giocato ${parole(mia)}).`;
+  return p.gruppo === 'sicura' ? `📖 In partita: hai giocato tu ${parole(mia)}, e andava bene.` : `📖 In partita: toccava a te e hai giocato ${parole(mia)}.`;
+}
+
 // sceglie le posizioni della sessione: prima quelle mai viste, poi quelle sbagliate, poi le altre
 function scegli(pos) {
   const visti = leggi(CHIAVE_VISTI, {});
@@ -199,14 +241,29 @@ let fase = null;        // 'domanda' | 'risposta' (muovi per l'avversario) | 'mo
 let tentativi = 0;
 let riconosciuto = false;
 
+function scriviConta(pos) {
+  if (CAVALLO) {
+    const [a, b, c, d] = pos.conta;
+    $('conta').innerHTML = `<table class="cavallo-conta"><thead><tr><th>In ${pos.partite} partite</th><th>Fatte</th><th>Non viste</th></tr></thead><tbody>
+      <tr><td>⚔️ Tu</td><td>${a}</td><td>${b}</td></tr><tr><td>🛡️ Avversario</td><td>${c}</td><td>${d}</td></tr></tbody></table>${
+  pos.coppia ? `Quando le subisci, ti colpiscono più spesso ${pos.coppia[0]}.` : ''}`;
+    return;
+  }
+  $('conta').textContent = `${pos.pericolo.length} pericoli · ${pos.punisci.length} da punire · ${pos.sicura.length + pos.niente.length} tranquille`;
+}
+
 function nuovaSessione() {
   const pos = posizioni();
-  const tot = Object.values(pos).reduce((a, l) => a + l.length, 0);
   sessione = scegli(pos);
   risultati = [];
   n = 0;
-  $('conta').textContent = `${pos.pericolo.length} pericoli · ${pos.punisci.length} da punire · ${pos.sicura.length + pos.niente.length} tranquille`;
-  if (sessione.length < 4 || !tot) {
+  scriviConta(pos);
+  if (CAVALLO && !pos.pericolo.length && !pos.punisci.length) {
+    scrivi('info', 'Nessuna forchetta di cavallo', ['Nelle partite analizzate finora non ce ne sono. Quando ne arriva una, la trovi qui.']);
+    azioni([]);
+    return;
+  }
+  if (sessione.length < 4 && !CAVALLO) {
     scrivi('info', 'Servono più partite analizzate', ['Le posizioni arrivano dalle tue partite analizzate: apri «I miei errori» e lascia che l\'analisi vada avanti.']);
     azioni([]);
     return;
@@ -227,7 +284,7 @@ function riprendi() {
   if (risultati[n]) n++;
   if (n >= sessione.length) { sessionStorage.removeItem(CHIAVE_IN_CORSO); return false; }
   const pos = posizioni();
-  $('conta').textContent = `${pos.pericolo.length} pericoli · ${pos.punisci.length} da punire · ${pos.sicura.length + pos.niente.length} tranquille`;
+  scriviConta(pos);
   avvia();
   return true;
 }
@@ -260,12 +317,29 @@ function avvia() {
   const info = $('es-info');
   info.innerHTML = `<div class="es-tipo"></div><div class="es-titolo"></div><div class="es-partita"></div>`;
   info.querySelector('.es-tipo').textContent = `Posizione ${n + 1} di ${sessione.length} · giochi col ${x.colore === 'w' ? 'Bianco' : 'Nero'}`;
+  if (CAVALLO) {
+    const tua = x.gruppo === 'punisci' || x.gruppo === 'niente';
+    info.insertAdjacentHTML('afterbegin', `<div class="cavallo-chi ${tua ? 'tu' : 'lui'}">${tua ? '⚔️ Attacchi tu: cerca la TUA forchetta' : '🛡️ Ti difendi: occhio alla forchetta DELL\'AVVERSARIO'}</div>`);
+  }
   info.querySelector('.es-partita').textContent = `${x.titolo || ''}${x.data ? ' · ' + x.data.replaceAll('.', '/') : ''}`;
   if (x.gruppo === 'pericolo' || x.gruppo === 'sicura') {
     const m = mossaDaUci(x.fen, x.mia);
     cg.setAutoShapes([{ orig: m.from, dest: m.to, brush: 'yellow' }]);
-    info.querySelector('.es-titolo').textContent = `Vuoi giocare ${inParole(m)}. È sicura?`;
-    $('domanda').textContent = info.querySelector('.es-titolo').textContent;
+    info.querySelector('.es-titolo').textContent = `Vuoi giocare ${inParole(m)}. ${CAVALLO ? 'L\'avversario può farti una forchetta di cavallo?' : 'È sicura?'}`;
+    $('domanda').textContent = (CAVALLO ? '🛡️ ' : '') + info.querySelector('.es-titolo').textContent;
+    if (CAVALLO) {
+      scrivi('info', 'Guarda i cavalli avversari', [
+        'Dove può saltare ogni cavallo dopo la tua mossa?',
+        'Da lì attacca insieme due tuoi pezzi (re, donna, torre, alfiere non difeso)?',
+        'E tu puoi prendere quel cavallo? Allora la forchetta è finta.',
+      ]);
+      azioni([
+        { testo: '✅ No, sono tranquillo', classe: 'si', tasto: '1', fn: () => rispondi(false) },
+        { testo: '🐴 Sì, c\'è la forchetta', classe: 'no', tasto: '2', fn: () => rispondi(true) },
+      ]);
+      disegnaPunti();
+      return;
+    }
     scrivi('info', 'Prima di muovere, controlla', [
       'Cosa può fare l\'avversario dopo questa mossa? Prende qualcosa? Dà scacco? Attacca due pezzi?',
       'Il pezzo che sposti resta difeso? Il pezzo che lasci, resta difeso?',
@@ -274,11 +348,23 @@ function avvia() {
       { testo: '✅ Sì, è sicura', classe: 'si', tasto: '1', fn: () => rispondi(false) },
       { testo: '⚠️ No, c\'è un pericolo', classe: 'no', tasto: '2', fn: () => rispondi(true) },
     ]);
+  } else if (CAVALLO) {
+    info.querySelector('.es-titolo').textContent = 'Tocca a te. Puoi fare una forchetta di cavallo?';
+    $('domanda').textContent = '⚔️ Tocca a te. Puoi fare una forchetta di cavallo?';
+    scrivi('info', 'Guarda i tuoi cavalli', [
+      'Dove può saltare ogni tuo cavallo?',
+      'Da lì attacca insieme due suoi pezzi (re, donna, torre, alfiere non difeso)?',
+      'E lui può prenderti il cavallo? Allora la forchetta è finta.',
+    ]);
+    azioni([
+      { testo: '🤷 No, non c\'è', classe: 'si', tasto: '1', fn: () => rispondi(false) },
+      { testo: '🐴 Sì, ce l\'ho', classe: 'no', tasto: '2', fn: () => rispondi(true) },
+    ]);
   } else {
     const ul = ult && g.get(ult[1]);
     const testo = ult && ul ? `L'avversario ha mosso ${NOMI[ul.type]} in ${ult[1]}` : 'Tocca a te';
     info.querySelector('.es-titolo').textContent = `${testo}. Ha sbagliato?`;
-    $('domanda').textContent = info.querySelector('.es-titolo').textContent;
+    $('domanda').textContent = (CAVALLO ? '🛡️ ' : '') + info.querySelector('.es-titolo').textContent;
     scrivi('info', 'Guarda la sua mossa', [
       'Ha lasciato un pezzo senza difesa? C\'è uno scacco che vince qualcosa? Un matto?',
       'Se c\'è un regalo, dillo: poi dovrai trovare la mossa che lo punisce.',
@@ -309,15 +395,16 @@ function rispondi(detto) {
       cg.setAutoShapes([]);
       cg.set({ fen: m.after, lastMove: [m.from, m.to] });
       muovibile(m.after);
-      scrivi('ok', '✓ Giusto, non è sicura!', [`Ora fammi vedere perché: <b>muovi tu per l'avversario</b> e punisci ${inParole(m)}.`]);
+      if (CAVALLO) scrivi('ok', '✓ Giusto, la forchetta c\'è!', ['Ora falla vedere: <b>muovi tu il cavallo avversario</b> nella casa della forchetta.']);
+      else scrivi('ok', '✓ Giusto, non è sicura!', [`Ora fammi vedere perché: <b>muovi tu per l'avversario</b> e punisci ${inParole(m)}.`]);
       azioni([{ testo: '💡 Non la vedo', classe: 'largo', fn: () => mostraRisposta() }]);
     } else {
       chiudi(false);
       const m = mossaDaUci(x.fen, x.mia);
       const r = mossaDaUci(m.after, x.risposta);
       cg.set({ fen: m.after, lastMove: [m.from, m.to] });
-      cg.setAutoShapes([{ orig: x.risposta.slice(0, 2), dest: x.risposta.slice(2, 4), brush: 'red' }]);
-      scrivi('errore', '✗ Non era sicura', [`Dopo ${inParole(m)} l'avversario gioca <b>${inParole(r)}</b> (freccia rossa).`, perche(x, m, r), 'È lo stesso errore che hai fatto nella partita.']);
+      cg.setAutoShapes(disegnoRisposta(m.after, x.risposta));
+      scrivi('errore', CAVALLO ? '✗ La forchetta c\'era' : '✗ Non era sicura', [`Dopo ${inParole(m)} l'avversario gioca <b>${inParole(r)}</b> (freccia rossa).`, perche(x, m, r), 'È lo stesso errore che hai fatto nella partita.']);
       dopoRisposta(true);
     }
   } else if (x.gruppo === 'punisci') {
@@ -325,13 +412,15 @@ function rispondi(detto) {
       fase = 'mossa';
       tentativi = 0;
       muovibile(x.fen);
-      scrivi('ok', '✓ Sì, ha sbagliato!', ['Ora trova la mossa che lo punisce.']);
+      if (CAVALLO) scrivi('ok', '✓ Giusto, ce l\'hai!', ['Ora falla: muovi il tuo cavallo nella casa della forchetta.']);
+      else scrivi('ok', '✓ Sì, ha sbagliato!', ['Ora trova la mossa che lo punisce.']);
       azioni([{ testo: '💡 Non la vedo', classe: 'largo', fn: () => mostraMigliore() }]);
     } else {
       chiudi(false);
       const b = mossaDaUci(x.fen, x.migliore);
-      cg.setAutoShapes([{ orig: b.from, dest: b.to, brush: 'green' }]);
-      scrivi('errore', '✗ Sì che aveva sbagliato', [`Bastava <b>${inParole(b)}</b> (freccia verde).`, perche2(x, b), 'Nella partita ti era sfuggito anche lì.']);
+      cg.setAutoShapes(disegnoRisposta(x.fen, x.migliore, 'green'));
+      if (CAVALLO) scrivi('errore', '✗ La forchetta c\'era', [`Era <b>${inParole(b)}</b> (freccia verde).`, perche2(x, b)]);
+      else scrivi('errore', '✗ Sì che aveva sbagliato', [`Bastava <b>${inParole(b)}</b> (freccia verde).`, perche2(x, b), 'Nella partita ti era sfuggito anche lì.']);
       dopoRisposta(false);
     }
   } else if (x.gruppo === 'sicura') {
@@ -339,14 +428,24 @@ function rispondi(detto) {
     cg.set({ fen: m.after, lastMove: [m.from, m.to] });
     cg.setAutoShapes([]);
     chiudi(giusto);
-    scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, era sicura' : '✗ Falso allarme: era sicura',
+    if (x.finta) {
+      const f = forchettaCavallo(m.after, x.finta);
+      cg.setAutoShapes([{ orig: f.da, dest: f.casa, brush: 'yellow' }, { orig: f.presa.from, dest: f.presa.to, brush: 'green' }]);
+      scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, la forchetta è finta' : '✗ Falso allarme: la forchetta è finta',
+        [`Sembra una forchetta (freccia rosa): ${inParoleForchetta(f)}.`, `Ma puoi prenderlo: <b>${inParole(f.presa)}</b> (freccia verde).`]);
+    } else scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, era sicura' : '✗ Falso allarme: era sicura',
       [`${maiuscola(inParole(m))} va in una casa attaccata, ma il pezzo è difeso o lo scambio è alla pari.`,
         'Nella partita l\'avevi giocata ed era una buona mossa.']);
     azioni([{ testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima }]);
   } else {
     chiudi(giusto);
     const b = mossaDaUci(x.fen, x.migliore);
-    scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, niente di grave' : '✗ Falso allarme: non aveva sbagliato',
+    if (x.finta) {
+      const f = forchettaCavallo(x.fen, x.finta);
+      cg.setAutoShapes([{ orig: f.da, dest: f.casa, brush: 'yellow' }, { orig: f.presa.from, dest: f.presa.to, brush: 'red' }]);
+      scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, la forchetta è finta' : '✗ Falso allarme: la forchetta è finta',
+        [`Sembra una forchetta (freccia rosa): ${inParoleForchetta(f)}.`, `Ma l'avversario ti prende il cavallo: <b>${inParole(f.presa)}</b> (freccia rossa).`, b ? `Una buona mossa qui era ${inParole(b)}.` : ''].filter(Boolean));
+    } else scrivi(giusto ? 'ok' : 'quasi', giusto ? '✓ Giusto, niente di grave' : '✗ Falso allarme: non aveva sbagliato',
       ['Sembra un regalo, ma il pezzo è difeso oppure lo scambio è alla pari.', b ? `Una buona mossa qui era ${inParole(b)}.` : ''].filter(Boolean));
     azioni([{ testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima }]);
   }
@@ -360,7 +459,7 @@ function dopoRisposta(pericolo) {
       cg.set({ fen: x.fen, lastMove: undefined });
       cg.setAutoShapes(pericolo ? [{ orig: x.mia.slice(0, 2), dest: x.mia.slice(2, 4), brush: 'red' }] : []);
       muovibile(x.fen);
-      scrivi('info', pericolo ? 'Al posto della tua mossa' : 'Punisci', [pericolo ? 'Trova una mossa che non regali niente.' : 'Gioca la mossa che vince materiale.']);
+      scrivi('info', pericolo ? 'Al posto della tua mossa' : 'Punisci', [pericolo ? 'Trova una mossa che non regali niente.' : CAVALLO ? 'Fai la forchetta col tuo cavallo.' : 'Gioca la mossa che vince materiale.']);
       azioni([{ testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima }]);
     } },
     { testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima },
@@ -385,12 +484,14 @@ async function mossa(da, a) {
     tentativi++;
     const r = mossaDaUci(prima, x.risposta);
     // giusta: la mossa di Stockfish, o un'altra che prende lo stesso pezzo, o un altro matto
-    const ok = uciDi(m) === x.risposta || (r?.captured && m.to === r.to && m.captured) || m.san.endsWith('#');
+    const ok = uciDi(m) === x.risposta || (r?.captured && m.to === r.to && m.captured) || m.san.endsWith('#')
+      || (CAVALLO && forchettaCavallo(prima, uciDi(m))?.vera);
     if (ok) {
       lampo('verde'); suona('giusto');
       fase = 'fine';
       cg.set({ movable: { color: undefined } });
-      cg.setAutoShapes([]);
+      const f = CAVALLO && forchettaCavallo(prima, uciDi(m));
+      cg.setAutoShapes(f ? f.bersagli.map((b) => ({ orig: f.casa, dest: b.casa, brush: 'red' })) : []);
       chiudi(true);
       scrivi('ok', `✓ ${maiuscola(inParole(m))}: esatto!`, [perche(x, mossaDaUci(x.fen, x.mia), m), 'Questo è l\'errore che hai fatto nella partita: ora l\'hai visto prima.']);
       azioni([
@@ -406,7 +507,7 @@ async function mossa(da, a) {
     } else {
       lampo('giallo');
       if (tentativi >= 2) { mostraRisposta(); return; }
-      scrivi('quasi', `${maiuscola(inParole(m))}: non è questa`, ['C\'è una mossa più forte per l\'avversario. Riprova.']);
+      scrivi('quasi', `${maiuscola(inParole(m))}: non è questa`, [CAVALLO ? 'Cerca la casa da cui il cavallo attacca due pezzi insieme. Riprova.' : 'C\'è una mossa più forte per l\'avversario. Riprova.']);
       setTimeout(() => { if (x === pos && fase === 'risposta') muovibile(prima); }, 700);
     }
     return;
@@ -417,7 +518,10 @@ async function mossa(da, a) {
   cg.set({ movable: { color: undefined } });
   tentativi++;
   let persa = 0;
-  if (uciDi(m) !== x.migliore) {
+  const mia = CAVALLO && x.gruppo === 'punisci';   // qui si cerca proprio la forchetta, non una mossa buona qualsiasi
+  const fm = mia && forchettaCavallo(x.fen, uciDi(m));
+  if (mia) persa = fm?.vera ? 0 : 98;
+  else if (uciDi(m) !== x.migliore) {
     if (x.mia && uciDi(m) === x.mia) persa = 99;
     else {
       scrivi('info', `${maiuscola(inParole(m))}…`, ['<span class="attesa">Stockfish controlla…</span>']);
@@ -433,12 +537,13 @@ async function mossa(da, a) {
     fase = 'fine';
     if (x.gruppo === 'punisci' && riconosciuto && tentativi <= 2 && !risultati[n]) chiudi(true);
     const b = mossaDaUci(x.fen, x.migliore);
-    scrivi('ok', `✓ ${maiuscola(inParole(m))}: giusto!`, [persa > 0 && b ? `Anche ${inParole(b)} era molto buona.` : 'È la mossa di Stockfish.']);
+    if (mia) cg.setAutoShapes(fm.bersagli.map((y) => ({ orig: fm.casa, dest: y.casa, brush: 'green' })));
+    scrivi('ok', `✓ ${maiuscola(inParole(m))}: giusto!`, mia ? [perche2(x, m)] : [persa > 0 && b ? `Anche ${inParole(b)} era molto buona.` : 'È la mossa di Stockfish.']);
     azioni([{ testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima }]);
   } else {
     lampo('giallo');
     if (tentativi >= 2) { mostraMigliore(); return; }
-    scrivi('quasi', `${maiuscola(inParole(m))}: no`, [persa === 99 ? 'È proprio la mossa della partita!' : `Perdi il ${Math.round(persa)}% di probabilità di vincere. Riprova.`]);
+    scrivi('quasi', `${maiuscola(inParole(m))}: no`, [mia ? 'Con questa non fai una forchetta. Riprova.' : persa === 99 ? 'È proprio la mossa della partita!' : `Perdi il ${Math.round(persa)}% di probabilità di vincere. Riprova.`]);
     setTimeout(() => { if (x === pos && fase === 'mossa') { cg.set({ fen: x.fen, lastMove: undefined }); muovibile(x.fen); } }, 800);
   }
 }
@@ -451,8 +556,8 @@ function mostraRisposta() {
   fase = 'fine';
   chiudi(false);
   cg.set({ fen: m.after, lastMove: [m.from, m.to], movable: { color: undefined } });
-  cg.setAutoShapes([{ orig: r.from, dest: r.to, brush: 'red' }]);
-  scrivi('errore', 'Ecco la punizione', [`L'avversario gioca <b>${inParole(r)}</b> (freccia rossa).`, perche(x, m, r)]);
+  cg.setAutoShapes(disegnoRisposta(m.after, x.risposta));
+  scrivi('errore', CAVALLO ? 'Ecco la forchetta' : 'Ecco la punizione', [`L'avversario gioca <b>${inParole(r)}</b> (freccia rossa).`, perche(x, m, r)]);
   dopoRisposta(true);
 }
 
@@ -461,15 +566,23 @@ function mostraMigliore() {
   fase = 'fine';
   if (!risultati[n]) chiudi(false);
   cg.set({ fen: x.fen, lastMove: undefined, movable: { color: undefined } });
-  cg.setAutoShapes([{ orig: b.from, dest: b.to, brush: 'green' }]);
+  cg.setAutoShapes(disegnoRisposta(x.fen, x.migliore, 'green'));
   scrivi('errore', 'Soluzione', [`La mossa era <b>${inParole(b)}</b> (freccia verde).`, x.gruppo === 'punisci' ? perche2(x, b) : ''].filter(Boolean));
   azioni([{ testo: 'Prossima →', classe: 'largo primario', tasto: 'n', fn: prossima }]);
+}
+
+// freccia rossa sulla risposta dell'avversario; se è una forchetta di cavallo, cerchi sui pezzi attaccati
+function disegnoRisposta(fen, uci, brush = 'red') {
+  const f = CAVALLO || brush === 'red' ? forchettaCavallo(fen, uci) : null;
+  return [{ orig: uci.slice(0, 2), dest: uci.slice(2, 4), brush }, ...(f?.vera ? f.bersagli.map((b) => ({ orig: b.casa, brush })) : [])];
 }
 
 // perché la tua mossa era un errore (r = risposta dell'avversario)
 function perche(p, m, r) {
   if (!r) return '';
   if (r.san.endsWith('#')) return '♚ È scacco matto!';
+  const fc = forchettaCavallo(m.after, uciDi(r));
+  if (fc?.vera) return `🐴 Forchetta: ${inParoleForchetta(fc)}. Ne salvi uno solo.`;
   const h = new Chess(r.after);
   if (r.captured) {
     const g = guadagno(m.after, uciDi(r));
@@ -493,6 +606,8 @@ function perche(p, m, r) {
 // perché la mossa b punisce l'avversario
 function perche2(p, b) {
   if (b.san.endsWith('#')) return '♚ Era scacco matto!';
+  const fc = CAVALLO && forchettaCavallo(p.fen, uciDi(b));
+  if (fc?.vera) return `🐴 Forchetta: ${inParoleForchetta(fc)}. Ne può salvare uno solo.`;
   const v = p.valPrima;
   if (v?.matto != null && Math.sign(v.matto) === (p.colore === 'w' ? 1 : -1)) return `♚ Da qui c'era scacco matto in ${Math.abs(v.matto)}.`;
   if (b.captured) {
@@ -506,6 +621,14 @@ function perche2(p, b) {
 function chiudi(ok) {
   if (risultati[n]) return;
   risultati[n] = { gruppo: x.gruppo, ok };
+  if (CAVALLO) {   // sempre: in partita la forchetta era tua o dell'avversario?
+    const t = inPartita(x);
+    $('domanda').textContent = t;
+    const d = document.createElement('div');
+    d.className = 'cavallo-vera';
+    d.textContent = t;
+    if (t) $('es-info').append(d);
+  }
   ricorda();
   const visti = leggi(CHIAVE_VISTI, {});
   const v = visti[x.id] || { n: 0, ok: 0 };
@@ -541,7 +664,13 @@ function fine() {
   const consiglio = per[0] / Math.max(1, per[1]) <= pun[0] / Math.max(1, pun[1])
     ? 'Il punto da allenare di più: <b>controllare la tua mossa prima di giocarla</b>.'
     : 'Il punto da allenare di più: <b>guardare cosa ha lasciato l\'avversario</b> dopo ogni sua mossa.';
-  scrivi('fine', ok >= risultati.length - 2 ? '🎉 Ottimo!' : 'Fatto per oggi', [
+  if (CAVALLO) scrivi('fine', ok >= risultati.length - 2 ? '🎉 Ottimo!' : 'Fatto per oggi', [
+    `🛡️ Forchette dell'avversario viste prima: <b>${per[0]} su ${per[1]}</b>`,
+    `⚔️ Forchette tue trovate: <b>${pun[0]} su ${pun[1]}</b>`,
+    `✅ Forchette finte riconosciute: <b>${cal[0]} su ${cal[1]}</b>`,
+    'In partita, prima di muovere: <b>dove può saltare il suo cavallo? E il mio?</b>',
+  ]);
+  else scrivi('fine', ok >= risultati.length - 2 ? '🎉 Ottimo!' : 'Fatto per oggi', [
     `⚠️ Pericoli visti: <b>${per[0]} su ${per[1]}</b>`,
     `🎯 Errori dell'avversario puniti: <b>${pun[0]} su ${pun[1]}</b>`,
     `✅ Posizioni tranquille riconosciute: <b>${cal[0]} su ${cal[1]}</b>`,
@@ -557,6 +686,12 @@ function disegnaStoria() {
   const box = $('storia');
   if (!storia.length) { box.innerHTML = '<p class="tipi-nota">Qui vedrai come vanno i tuoi allenamenti.</p>'; return; }
   const pc = ([a, b]) => (b ? `${a}/${b}` : '–');
+  if (CAVALLO) {
+    box.innerHTML = '<table><thead><tr><th>Giorno</th><th title="Dell\'avversario, viste prima">🛡️</th><th title="Tue, trovate">⚔️</th><th title="Finte riconosciute">✅</th></tr></thead><tbody>'
+      + storia.map((s) => `<tr><td>${new Date(s.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</td><td>${pc(s.pericolo)}</td><td>${pc(s.punisci)}</td><td>${pc(s.calma)}</td></tr>`).join('')
+      + '</tbody></table>';
+    return;
+  }
   box.innerHTML = '<table><thead><tr><th>Giorno</th><th title="Pericoli visti">⚠️</th><th title="Errori puniti">🎯</th><th title="Tranquille">✅</th></tr></thead><tbody>'
     + storia.map((s) => `<tr><td>${new Date(s.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</td><td>${pc(s.pericolo)}</td><td>${pc(s.punisci)}</td><td>${pc(s.calma)}</td></tr>`).join('')
     + '</tbody></table>';
@@ -578,7 +713,7 @@ function partitaDi(p) {
 }
 function apriPartita(p) {
   ricorda();
-  location.href = `revisione.html?partita=${encodeURIComponent(p.id)}&mossa=${p.mossa}&torna=blunder`;
+  location.href = `revisione.html?partita=${encodeURIComponent(p.id)}&mossa=${p.mossa}&torna=${CAVALLO ? 'cavallo' : 'blunder'}`;
 }
 
 // ───────────────────────── Stockfish: capire il perché ─────────────────────────
@@ -709,10 +844,19 @@ document.addEventListener('keydown', (e) => {
   if (tasti[k]) { e.preventDefault(); tasti[k](); }
 });
 
+if (CAVALLO) {
+  document.title = 'Scacchi · Forchette di cavallo';
+  document.querySelector('.top h1').textContent = '🐴 Forchette di cavallo';
+  document.querySelector('.blunder-regole').innerHTML = `
+    <li>🛡️ <b>Ti difendi</b>: dopo la tua mossa l'avversario può farti una forchetta?</li>
+    <li>⚔️ <b>Attacchi tu</b>: puoi fare una forchetta col tuo cavallo?</li>
+    <li>Se c'è, <b>falla vedere</b> sulla scacchiera. Qualcuna è finta: il cavallo si può prendere.</li>
+    <li>📖 Dopo la risposta leggi com'è andata <b>in partita</b>: era tua o dell'avversario.</li>`;
+}
 disegnaStoria();
 // prima si disegna la pagina, poi si preparano le posizioni (sul telefono ci vuole un attimo)
 scrivi('info', 'Preparo le posizioni…', ['Le prendo dalle tue partite analizzate.']);
-requestAnimationFrame(() => setTimeout(() => { if (!riprendi()) nuovaSessione(); }, 30));
+setTimeout(CAVALLO ? avviaCavallo : () => { if (!riprendi()) nuovaSessione(); }, 60);
 
 // scelta di quante posizioni: se non hai ancora risposto a niente riparte subito, se no dal prossimo allenamento
 $('quante').value = String(quante());
@@ -720,3 +864,22 @@ $('quante').addEventListener('change', () => {
   localStorage.setItem(CHIAVE_QUANTE, $('quante').value);
   if (!risultati.length || finito) nuovaSessione();
 });
+
+// le ultime 60 partite subito (a pezzi, così la pagina non si blocca), le altre mentre ti alleni
+async function avviaCavallo() {
+  const partite = salvate(), pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+  const subito = partite.slice(0, 60);
+  for (let m = leggiPartite(subito, 4); m; m = leggiPartite(subito, 4)) {
+    scrivi('info', 'Cerco le forchette nelle tue partite…', [`Ancora ${m} partite. Succede solo la prima volta.`]);
+    await pausa(0);
+  }
+  salvaLette();
+  if (!riprendi()) nuovaSessione();
+  if (forchetteLette(partite).partite === partite.length) return;
+  for (let giro = 1; leggiPartite(partite, 1); giro++) {
+    if (giro % 40 === 0) { salvaLette(); scriviConta(posizioni()); }
+    await pausa(60);
+  }
+  salvaLette();
+  scriviConta(posizioni());
+}

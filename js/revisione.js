@@ -985,11 +985,12 @@ disegnaSalvate();
   const s = q.get('partita') && leggiSalvate().find((x) => x.id === q.get('partita'));
   if (s) { apri(s.pgn, s.colore, s.val); mostra(+q.get('mossa') || 0); }
   // arrivi dall'allenamento blunder: un tasto per tornarci (nell'app sul telefono non c'è il tasto indietro)
-  if (q.get('torna') === 'blunder') {
+  if (['blunder', 'cavallo'].includes(q.get('torna'))) {
+    const cavallo = q.get('torna') === 'cavallo';
     const a = document.createElement('a');
-    a.href = 'blunder.html';
+    a.href = cavallo ? 'blunder.html?solo=cavallo' : 'blunder.html';
     a.className = 'torna-blunder';
-    a.textContent = "← Torna all'allenamento blunder";
+    a.textContent = cavallo ? '← Torna alle forchette' : "← Torna all'allenamento blunder";
     document.body.append(a);
   }
 }
