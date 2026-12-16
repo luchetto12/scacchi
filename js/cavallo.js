@@ -1,14 +1,14 @@
 // Forchette di cavallo nelle tue partite: quelle subite, quelle fatte da te, quelle sfuggite (a te o all'avversario)
 // e quelle finte, cioè che sembrano forchette ma il cavallo si può prendere.
 import { Chess } from '../vendor/chess.js';
-import { NOMI_PEZZI, leggiPgn } from './giudizi.js';
-import { wp } from './errori-dati.js';
+import { NOMI_PEZZI } from './giudizi.js';
+import { creaLettore, subite, piuFrequente } from './tema-partite.js';
 
 const VALE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 const SALTI = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
 
 // la scacchiera di una FEN come { casa: pezzo } (molto più veloce di chess.js: serve a scartare subito)
-function pezzi(fen) {
+export function pezzi(fen) {
   const out = {};
   fen.split(' ')[0].split('/').forEach((riga, i) => {
     let c = 0;
@@ -70,103 +70,32 @@ export function forchettePossibili(fen) {
   return out;
 }
 
-// I tuoi errori dopo i quali la risposta migliore dell'avversario era una forchetta di cavallo.
-export function forchetteSubite(esercizi) {
-  const out = [];
-  for (const e of Object.values(esercizi)) {
-    const f = forchettaCavallo(e.fenDopo, e.valDopo?.migliore);
-    if (f?.vera) out.push({ e, f });
-  }
-  return out;
-}
-
 const elenco = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} e ${l.at(-1)}`);
-export const inParoleForchetta = (f) => `il cavallo in ${f.casa} attacca insieme ${elenco(f.bersagli.map((b) => `${NOMI_PEZZI[b.tipo]} in ${b.casa}`))}`;
+const inParoleForchetta = (f) => `il cavallo in ${f.casa} attacca insieme ${elenco(f.bersagli.map((b) => `${NOMI_PEZZI[b.tipo]} in ${b.casa}`))}`;
 
-// quali coppie ti colpiscono più spesso: «il re e la torre (9 volte)»
-export function coppiaFrequente(subite) {
-  const conta = new Map();
-  for (const { f } of subite) {
-    const k = f.bersagli.slice(0, 2).map((b) => NOMI_PEZZI[b.tipo]).join(' e ');
-    conta.set(k, (conta.get(k) || 0) + 1);
-  }
-  return [...conta].sort((a, b) => b[1] - a[1])[0] || null;
-}
-
-// ───────────── Tutte le partite ─────────────
-// Rileggere una partita costa (15 ms sul PC, di più sul telefono): il risultato resta in una copia e
-// si leggono solo le partite nuove. La chiave non comincia con "scacchi-": non fa parte dei progressi.
-const CHIAVE_LETTE = 'copia-cavallo-partite-v1';
-let lette = null;
-const copia = () => { if (!lette) { try { lette = JSON.parse(localStorage.getItem(CHIAVE_LETTE)) || {}; } catch { lette = {}; } } return lette; };
-
-// { c: [tue fatte, tue sfuggite, sue fatte, sue sfuggite], p: posizioni da allenare }
-function leggiPartita(s, conFinte) {
-  const out = { c: [0, 0, 0, 0], p: [] };
-  let p;
-  try { p = leggiPgn(s.pgn); } catch { return out; }
-  if (s.val?.length !== p.mosse.length + 1) return out;
-  const io = s.colore[0];
-  let finteTue = !conFinte, finteSue = !conFinte;
-  p.mosse.forEach((m, i) => {
-    const v = s.val[i], dopo = s.val[i + 1], mia = m.colore === io, giocata = m.from + m.to + (m.promotion || '');
-    const persa = wp(v, m.colore) - wp(dopo, m.colore);
-    const fatta = persa < 5 && forchettaCavallo(m.prima, giocata)?.vera;
-    const sfuggita = !fatta && forchettaCavallo(m.prima, v.migliore)?.vera;
-    if (fatta || sfuggita) out.c[(mia ? 0 : 2) + (fatta ? 0 : 1)]++;
-    if (!mia) return;
-    const base = { colore: io, titolo: s.titolo, data: s.data, valPrima: v, numero: `${Math.floor(i / 2) + 1}` };
-    const prima = p.mosse[i - 1], ult = prima ? [prima.from, prima.to] : null;
-    if (fatta || sfuggita) {
-      out.p.push({ ...base, id: `t|${s.id}|${i}`, gruppo: 'punisci', fen: m.prima, ult, migliore: fatta ? giocata : v.migliore });
-      return;
-    }
-    const mio = wp(v, io);
-    if (i < 6 || v.matto != null || dopo.matto != null || mio < 15 || mio > 90) return;
-    if (!finteTue) {
-      const f = forchettePossibili(m.prima);
-      if (f.length && !f.some((y) => y.vera)) {
-        finteTue = true;
-        out.p.push({ ...base, id: `n|${s.id}|${i}`, gruppo: 'niente', fen: m.prima, ult, migliore: v.migliore, finta: f[0].da + f[0].casa });
-        return;
-      }
-    }
-    if (!finteSue && persa < 5) {   // mossa tua buona: il suo cavallo sembra fare una forchetta, ma si può prendere
-      const f = forchettePossibili(m.dopo);
-      if (f.length && !f.some((y) => y.vera)) {
-        finteSue = true;
-        out.p.push({ ...base, id: `s|${s.id}|${i}`, gruppo: 'sicura', fen: m.prima, mia: giocata, risposta: dopo.migliore, finta: f[0].da + f[0].casa });
-      }
-    }
-  });
-  return out;
-}
-
-// Legge fino a "quante" partite nuove; restituisce quante ne mancano ancora.
-export function leggiPartite(partite, quante) {
-  const c = copia();
-  let nuove = 0, mancano = 0;
-  partite.forEach((s, i) => {
-    if (c[s.id]) return;
-    if (nuove >= quante) { mancano++; return; }
-    c[s.id] = leggiPartita(s, i < 60);
-    nuove++;
-  });
-  return mancano;
-}
-export function salvaLette() {
-  try { localStorage.setItem(CHIAVE_LETTE, JSON.stringify(copia())); } catch { /* niente spazio: si rifà la prossima volta */ }
-}
-// { partite, conta, pos } di quelle già lette
-export function forchetteLette(partite) {
-  const c = copia(), conta = [0, 0, 0, 0], pos = [];
-  let n = 0;
-  for (const s of partite) {
-    const r = c[s.id];
-    if (!r) continue;
-    n++;
-    r.c.forEach((x, i) => { conta[i] += x; });
-    pos.push(...r.p);
-  }
-  return { partite: n, conta, pos };
-}
+// Tutto quello che serve all'allenamento (blunder.html?solo=cavallo)
+export const cavallo = {
+  id: 'cavallo', icona: '🐴', titolo: 'Forchette di cavallo', nome: 'Forchetta', la: 'la forchetta', una: 'una forchetta di cavallo', alla: 'alla forchetta', plurale: 'forchette',
+  trova: forchettaCavallo,
+  subite: (esercizi) => subite(forchettaCavallo, esercizi),
+  letture: creaLettore({ chiave: 'copia-cavallo-partite-v1', trova: forchettaCavallo, possibili: forchettePossibili, lettere: 'tns' }),
+  letteraSubita: 'c',
+  spiega: inParoleForchetta,
+  subita: (f) => `🐴 Forchetta: ${inParoleForchetta(f)}. Ne salvi uno solo.`,
+  fatta: (f) => `🐴 Forchetta: ${inParoleForchetta(f)}. Ne può salvare uno solo.`,
+  disegna: (f, brush) => f.bersagli.map((b) => ({ orig: f.casa, dest: b.casa, brush })),
+  accetta: () => true,
+  frequente: (l) => (l.length ? `Quando le subisci, ti colpiscono più spesso ${piuFrequente(l.map(({ f }) => f.bersagli.slice(0, 2).map((b) => NOMI_PEZZI[b.tipo]).join(' e ')))}.` : ''),
+  testi: {
+    difendi: ['Guarda i cavalli avversari', ['Dove può saltare ogni cavallo dopo la tua mossa?', 'Da lì attacca insieme due tuoi pezzi (re, donna, torre, alfiere non difeso)?', 'E tu puoi prendere quel cavallo? Allora la forchetta è finta.']],
+    attacca: ['Guarda i tuoi cavalli', ['Dove può saltare ogni tuo cavallo?', 'Da lì attacca insieme due suoi pezzi (re, donna, torre, alfiere non difeso)?', 'E lui può prenderti il cavallo? Allora la forchetta è finta.']],
+    muoviSuo: 'Ora falla vedere: <b>muovi tu il cavallo avversario</b> nella casa della forchetta.',
+    muoviTuo: 'Ora falla: muovi il tuo cavallo nella casa della forchetta.',
+    riprovaSuo: 'Cerca la casa da cui il cavallo attacca due pezzi insieme. Riprova.',
+    riprovaTuo: 'Con questa non fai una forchetta. Riprova.',
+    fintaSua: 'Ma puoi prenderlo', fintaTua: 'Ma l\'avversario ti prende il cavallo',
+    ricorda: 'In partita, prima di muovere: <b>dove può saltare il suo cavallo? E il mio?</b>',
+    finta: 'il cavallo si può prendere',
+    regola: 'La forchetta è un cavallo che attacca due pezzi insieme.',
+  },
+};

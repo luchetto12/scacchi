@@ -10,7 +10,8 @@ import {
   TIPI, aggiornaEsercizi, leggiEsercizi, leggiStato, salvaStato, registra, eliminaEsercizio, importante, peso, decisivi, TEMI, temiSalvati, temiDi,
   daFare, imparato, wp, GIORNO, LIV_IMPARATO,
 } from './errori-dati.js';
-import { forchetteSubite } from './cavallo.js';
+import { cavallo } from './cavallo.js';
+import { inchiodature } from './inchiodate.js';
 import { inizia, avvia as avviaScan, pausa, controlla } from './auto-analisi.js';
 import { Motore, vantaggio, testoValutazione } from './motore.js';
 
@@ -551,5 +552,7 @@ if (!['tutti', 'decisivo'].includes(filtro) && !TIPI[filtro] && !(filtro.startsW
 disegnaTipi();
 prossimo();
 inizia(avvisi);
-// quante forchette di cavallo hai subito: si contano con calma, a pagina già pronta
-setTimeout(() => { $('cavallo-quante').textContent = ` · ${forchetteSubite(esercizi).length} subite per un tuo errore`; }, 600);
+// quante forchette di cavallo e inchiodature hai subito: si contano con calma, a pagina già pronta
+for (const [i, t] of [cavallo, inchiodature].entries()) {
+  setTimeout(() => { $(`${t.id}-quante`).textContent = ` · ${t.subite(esercizi).length} subite per un tuo errore`; }, 600 + i * 400);
+}
