@@ -1,10 +1,11 @@
 // Un tema comprende sia la scacchiera sia i pezzi. La vecchia preferenza resta intatta.
 const CHIAVE = 'scacchi-stile-v2:tema';
-const TEMI = { marmo: 'Marmo Blu', classici: 'Classici', cicciotti: 'Cicciotti' };
+const TEMI = { marmo: 'Marmo Blu', legno: 'Legno', classici: 'Classici', cicciotti: 'Cicciotti' };
 
 function applica(tema) {
   const classi = document.documentElement.classList;
   classi.toggle('tema-marmo', tema === 'marmo');
+  classi.toggle('tema-legno', tema === 'legno');
   classi.toggle('pezzi-cicciotti', tema === 'cicciotti');
 }
 
