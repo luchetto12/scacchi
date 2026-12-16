@@ -2,7 +2,7 @@
 // finisce in un file .json che puoi tenere sul computer e ricaricare quando vuoi.
 
 import { suoniAttivi, impostaSuoni, suona } from './suoni.js';
-import { pubblicata, serveBenvenuto, apriBenvenuto, ricominciaDaZero } from './benvenuto.js';
+import { pubblicata, serveBenvenuto, apriBenvenuto, serveSeiTu, apriSeiTu, ricominciaDaZero } from './benvenuto.js';
 
 const PREFISSO = 'scacchi-';
 
@@ -83,5 +83,6 @@ if (top) {
   if (pezzi) menu.querySelector('.voce').after(pezzi); else menu.querySelector('.voce').remove();
   top.append(box);
   if (serveBenvenuto()) apriBenvenuto(() => input.click());
+  else if (serveSeiTu()) apriSeiTu();
   window.apriBenvenuto = () => apriBenvenuto(() => input.click());
 }
