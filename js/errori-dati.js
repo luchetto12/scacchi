@@ -180,7 +180,7 @@ const PESO_PEZZO = { ...VALORI, k: 100 };
 const RAGGI = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
 RAGGI.q = [...RAGGI.b, ...RAGGI.r];
 // Cosa fa una mossa: { f: [case attaccate], i: [casa davanti, casa dietro], p: casa del pezzo preso, m: true }
-function temiMossa(fen, uci) {
+export function temiMossa(fen, uci) {
   const out = {};
   try {
     const g = new Chess(fen);

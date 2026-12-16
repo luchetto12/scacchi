@@ -1,6 +1,6 @@
 // Pagina "Allenamento": sei modalità per migliorare.
 //  1. È sicura?            – una tua mossa vera: regala materiale o no?
-//  2. Tattiche a tema      – matto in 1, matto in 2, pezzo indifeso, forchetta, inchiodatura
+//  2. Puzzle               – pagina a parte (puzzle.html)
 //  3. Matti di base        – donna e re, torre e re, due torri contro il re solo
 //  4. Converti il vantaggio – sei avanti di un pezzo: vinci contro Stockfish
 //  5. Finali di pedoni     – le regole di base, con posizioni sempre nuove
@@ -17,7 +17,7 @@ import { APERTURE } from './aperture/index.js';
 import { precisioni, ratingStimato } from './rating.js';
 import { utente, salvaPartita } from './auto-analisi.js';
 import { suona } from './suoni.js';
-import { TATTICHE, VANTAGGI } from './allena-dati.js';
+import { VANTAGGI } from './allena-dati.js';
 import { FINALI, dopo as dopoMossa, quadrato, nelQuadrato } from './allena-finali.js';
 import { carica, scrivi as fenKpk, mosse, valore, casa } from './kpk.js';
 
@@ -500,156 +500,9 @@ const sicura = {
   },
 };
 
-// ═════════════════════════ 2. Tattiche a tema ═════════════════════════
-const TEMI = {
-  misto: { icona: '🔀', nome: 'Tutti i temi', cosa: 'Trova la mossa migliore.' },
-  matto1: { icona: '♚', nome: 'Matto in 1', cosa: 'Dai scacco matto in una mossa.' },
-  matto2: { icona: '♛', nome: 'Matto in 2', cosa: 'Dai scacco matto in due mosse.' },
-  indifeso: { icona: '💰', nome: 'Pezzo indifeso', cosa: 'C\'è un pezzo da prendere gratis: trovalo.' },
-  forchetta: { icona: '🍴', nome: 'Forchetta', cosa: 'Attacca due pezzi insieme con una mossa sola.' },
-  inchiodatura: { icona: '📌', nome: 'Inchiodatura', cosa: 'Attacca un pezzo che non può spostarsi, perché dietro ce n\'è uno più importante.' },
-};
-const tattiche = {
-  id: 'tattiche', icona: '🎯', nome: 'Tattiche a tema', desc: 'matto in 1, matto in 2, forchetta, inchiodatura…',
-  tema: dati.tattiche.tema || 'matto1', es: null, passo: 0, sbagliato: false, finito: false,
-  elenco() { return TATTICHE.filter((x) => this.tema === 'misto' || x.t === this.tema); },
-  menu() {
-    const fatti = dati.tattiche.fatti || {};
-    sotto('Scegli il tema', Object.entries(TEMI).filter(([id]) => id === 'misto' || TATTICHE.some((x) => x.t === id)).map(([id, t]) => {
-      const tutti = TATTICHE.filter((x) => id === 'misto' || x.t === id);
-      return { id, icona: t.icona, nome: t.nome, quanti: `<b>${tutti.filter((x) => fatti[x.id] === 1).length}</b>/${tutti.length}` };
-    }), this.tema, (id) => { this.tema = dati.tattiche.tema = id; salva(); this.prossimo(); });
-    const tutti = this.elenco();
-    stat([['Risolti al primo colpo', `${tutti.filter((x) => fatti[x.id] === 1).length}/${tutti.length}`], ['Da rifare', tutti.filter((x) => fatti[x.id] === 0).length]]);
-  },
-  avvia() { opzioni([]); $('orologio').hidden = true; this.prossimo(); },
-  prossimo() {
-    gara++;
-    const fatti = dati.tattiche.fatti ||= {};
-    const tutti = this.elenco();
-    const nuovi = tutti.filter((x) => fatti[x.id] == null && x.id !== this.es?.id);
-    const rifare = tutti.filter((x) => fatti[x.id] === 0 && x.id !== this.es?.id);
-    const e = this.es = nuovi[0] && this.tema !== 'misto' ? nuovi[0] : nuovi.length ? caso(nuovi) : rifare.length ? caso(rifare) : caso(tutti);
-    this.passo = 0; this.sbagliato = false; this.finito = false;
-    this.menu();
-    g = new Chess(e.fen);
-    orienta(g.turn());
-    mostra(true);
-    cg.setAutoShapes([]);
-    const t = TEMI[e.t];
-    info(`${t.icona} ${t.nome}`, `Tocca al ${COLORE[g.turn()]}`, fatti[e.id] === 1 ? '✅ Già risolto' : fatti[e.id] === 0 ? '🔁 Da rifare' : '🆕 Nuovo');
-    scrivi('info', t.cosa, []);
-    azioni([
-      { testo: '💡 Soluzione', tasto: 'h', breve: 'soluzione', fn: () => this.soluzione() },
-      { testo: 'Salta →', primario: true, fn: () => this.prossimo() },
-    ]);
-  },
-  async mossa(o, d) {
-    const e = this.es;
-    if (this.finito) return;
-    const attesa = e.sol[this.passo];
-    const ultima = this.passo === e.sol.length - 1;
-    let m;
-    try { m = g.move({ from: o, to: d, promotion: attesa[4] || 'q' }); } catch { m = null; }
-    if (!m) { mostra(true); return; }
-    // nelle forchette in due tempi, alla fine va bene qualsiasi pezzo che prenda nella casa giusta
-    const giusta = m.from + m.to === attesa.slice(0, 4) || (ultima && e.t.startsWith('matto') && g.isCheckmate())
-      || (ultima && this.passo > 0 && e.t === 'forchetta' && m.captured && m.to === attesa.slice(2, 4));
-    if (!giusta) {
-      if (!this.sbagliato) { this.sbagliato = true; (dati.tattiche.fatti ||= {})[e.id] = 0; salva(); this.menu(); }
-      lampo('giallo'); suona('errore');
-      mostra(false);
-      const t = gara;
-      scrivi('errore', 'Non è questa', [`${maiuscola(inParole(m))} non è la mossa migliore: riprova.`]);
-      await pausa(650);
-      if (t !== gara) return;
-      g.undo();
-      mostra(true);
-      return;
-    }
-    cg.setAutoShapes([]);
-    if (!ultima) {
-      mostra(false, true);
-      const forca = e.t === 'forchetta' && e.b;
-      scrivi('ok', forca ? 'Forchetta!' : 'Giusta! Continua…', forca ? [this.spiegaForchetta(), 'Ora guarda cosa fa l’avversario e prendi il pezzo.'] : []);
-      if (forca) cg.setAutoShapes(e.b.map((c) => ({ orig: c, brush: 'red' })));
-      const t = gara;
-      this.passo += 2;
-      await pausa(forca ? 1700 : 450);
-      if (t !== gara) return;
-      cg.setAutoShapes([]);
-      muoviUci(e.sol[this.passo - 1]);
-      mostra(true);
-      return;
-    }
-    this.fine(true);
-  },
-  fine(risolto) {
-    const e = this.es;
-    this.finito = true;
-    mostra(false);
-    const fatti = dati.tattiche.fatti ||= {};
-    if (risolto && !this.sbagliato) fatti[e.id] = 1; else fatti[e.id] = 0;
-    salva();
-    this.menu();
-    const righe = [];
-    const pezzoIn = (c) => { const p = g.get(c); return p ? `${NOME[p.type]} in ${c}` : c; };
-    if (e.t === 'forchetta' && e.b) {
-      righe.push(this.spiegaForchetta());
-      if (e.sol.length > 1) righe.push('Poi hai preso il pezzo: è questo il guadagno della forchetta.');
-      else cg.setAutoShapes(e.b.map((c) => ({ orig: c, brush: 'red' })));
-    }
-    else if (e.t === 'inchiodatura' && e.b) { righe.push(g.get(e.b[1])?.type === 'k' ? `Inchiodatura: ${pezzoIn(e.b[0])} non può muoversi, perché dietro c’è il re.` : `Inchiodatura: se ${pezzoIn(e.b[0])} si sposta, prendi ${pezzoIn(e.b[1])} che sta dietro e vale di più.`); cg.setAutoShapes(e.b.map((c) => ({ orig: c, brush: 'red' }))); }
-    else if (e.t === 'indifeso') righe.push('Quel pezzo non era difeso (o valeva più del tuo): si prende gratis.');
-    else if (e.t.startsWith('matto')) righe.push('Scacco matto: il re è sotto scacco e non ha case dove andare.');
-    if (risolto) { lampo('verde'); suona(this.sbagliato ? 'giusto' : 'festa'); }
-    scrivi(risolto ? 'ok' : 'info', risolto ? (this.sbagliato ? 'Trovata (non al primo colpo: tornerà)' : 'Giusto al primo colpo!') : 'Ecco la soluzione', righe);
-    const rifai = () => { const x = this.es; this.es = null; this.avviaStesso(x); };
-    azioni([
-      { testo: '🔍 Prova le tue mosse con Stockfish', classe: 'largo', tasto: 'p', breve: 'stockfish', fn: () => apriLibera(rifai, e.fen, { testo: 'Prossimo →', fn: () => this.prossimo() }) },
-      { testo: '↺ Rifai', fn: rifai },
-      { testo: 'Prossimo →', primario: true, fn: () => this.prossimo() },
-    ]);
-  },
-  // i nomi dei pezzi attaccati vanno letti nella posizione subito dopo la forchetta
-  spiegaForchetta() {
-    const e = this.es, h = new Chess(e.fen), u = e.sol[0];
-    try { h.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch { return ''; }
-    const pezzi = e.b.map((c) => ({ c, p: h.get(c) })).filter((x) => x.p);
-    const nome = (x) => `${NOME[x.p.type]} in ${x.c}`;
-    const re = pezzi.find((x) => x.p.type === 'k'), altri = pezzi.filter((x) => x.p.type !== 'k');
-    if (re && altri.length) return `Forchetta con scacco: dai scacco al re e insieme attacchi ${altri.map(nome).join(' e ')}. Il re deve pensare a sé: l’altro pezzo resta lì da prendere.`;
-    return `Forchetta: attacchi insieme ${pezzi.map(nome).join(' e ')}. L’avversario può salvarne uno solo.`;
-  },
-  avviaStesso(x) {
-    const prima = dati.tattiche.fatti?.[x.id];
-    this.prossimo();
-    // rimetto proprio quell'esercizio
-    this.es = x; this.passo = 0; this.finito = false; this.sbagliato = prima === 0;
-    g = new Chess(x.fen); orienta(g.turn()); mostra(true); cg.setAutoShapes([]);
-    const t = TEMI[x.t];
-    info(`${t.icona} ${t.nome}`, `Tocca al ${COLORE[g.turn()]}`, '↺ Rifai');
-    scrivi('info', t.cosa, []);
-  },
-  async soluzione() {
-    const e = this.es;
-    if (this.finito) return;
-    this.sbagliato = true;
-    const t = ++gara;          // annulla una risposta dell'avversario ancora in arrivo
-    this.finito = true;
-    g = new Chess(e.fen);
-    mostra(false);
-    for (const uci of e.sol) {
-      cg.setAutoShapes([freccia(uci, 'green')]);
-      await pausa(700);
-      if (t !== gara) return;
-      muoviUci(uci);
-      mostra(false);
-    }
-    this.finito = false;
-    this.fine(false);
-  },
-};
+// ═════════════════════════ 2. Puzzle ═════════════════════════
+// hanno una pagina loro: qui c'è solo la riga nel menu
+const puzzle = { id: 'puzzle', icona: '🧩', nome: 'Puzzle', desc: 'forchette, inchiodature, matti… al tuo livello', pagina: 'puzzle.html' };
 
 // ═════════════════════════ 3. Matti di base ═════════════════════════
 const MATTI = {
@@ -1307,7 +1160,7 @@ const partita = {
 // ───────────────────────── Menu delle modalità ─────────────────────────
 for (const m of [converti, partita, matti]) m.mossa = mossaSfida;
 window.addEventListener('pagehide', () => partita.ricorda());   // così l'orologio riparte dal punto giusto
-const MODI = [sicura, tattiche, matti, converti, finali, partita];
+const MODI = [sicura, puzzle, matti, converti, finali, partita];
 function disegnaModi() {
   const box = $('modi');
   box.innerHTML = '';
@@ -1325,6 +1178,7 @@ function disegnaModi() {
   centraAttiva(box);
 }
 function scegli(m) {
+  if (m.pagina) { location.href = m.pagina; return; }
   libera = null;
   if (partita.inCorso && m !== partita && !confirm('Stai giocando una partita: vuoi lasciarla? Potrai riprenderla dopo da «Partita a tempo».')) return;
   partita.ferma(); partita.inCorso = false;

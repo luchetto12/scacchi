@@ -139,3 +139,8 @@
 .cavallo-conta { width: 100%; border-collapse: collapse; margin-bottom: .5rem; }
 .cavallo-conta th, .cavallo-conta td { padding: .2rem .3rem; text-align: right; }
 .cavallo-conta th:first-child, .cavallo-conta td:first-child { text-align: left; }
+
+/* Puzzle */
+.puzzle-mosse { color: var(--muto); }
+.puzzle-mosse b { color: var(--testo-forte); font-weight: 600; }
+.tipi-nota a { color: inherit; }
