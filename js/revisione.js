@@ -880,7 +880,18 @@ const RISULTATO = { win: 'vinta', checkmated: 'persa (matto)', resigned: 'persa 
   insufficient: 'patta', '50move': 'patta', timevsinsufficient: 'patta' };
 const RITMO = { bullet: '⚡ Bullet', blitz: '🔥 Blitz', rapid: '⏱ Rapid', daily: '☀ Giornaliera' };
 
+// quante partite caricare: la scelta resta salvata (non è un progresso)
+const CHIAVE_QUANTE = 'cc-quante';
+$('cc-quante').value = ['5', '10', '25', '50'].includes(localStorage.getItem(CHIAVE_QUANTE)) ? localStorage.getItem(CHIAVE_QUANTE) : '10';
+$('cc-quante').addEventListener('change', () => {
+  localStorage.setItem(CHIAVE_QUANTE, $('cc-quante').value);
+  if ($('cc-lista').children.length || $('btn-chesscom').disabled) caricaChesscom();   // lista già aperta: la rifaccio subito
+});
+
+let caricamento = 0;   // se ne parte uno nuovo, quello vecchio non scrive più la lista
 async function caricaChesscom() {
+  const mio = ++caricamento;
+  const quante = +$('cc-quante').value || 10;
   const utente = $('utente').value.trim().toLowerCase();
   const err = $('errore-cc'), ul = $('cc-lista'), btn = $('btn-chesscom');
   err.textContent = '';
@@ -893,13 +904,14 @@ async function caricaChesscom() {
     if (!r.ok) throw new Error('chess.com non risponde, riprova tra poco.');
     const mesi = (await r.json()).archives || [];
     let partite = [];
-    for (const url of mesi.slice(-3).reverse()) {   // al massimo gli ultimi 3 mesi
+    for (const url of mesi.slice(-12).reverse()) {   // al massimo l'ultimo anno
       const g = await fetch(url).then((x) => (x.ok ? x.json() : { games: [] }));
       partite.push(...(g.games || []).filter((p) => p.pgn && (p.rules || 'chess') === 'chess'));
-      if (partite.length >= 25) break;
+      if (partite.length >= quante) break;
     }
+    if (mio !== caricamento) return;
     partite.sort((a, b) => b.end_time - a.end_time);
-    partite = partite.slice(0, 25);
+    partite = partite.slice(0, quante);
     ul.innerHTML = '';
     if (!partite.length) { ul.innerHTML = '<li class="vuoto">Nessuna partita negli ultimi mesi.</li>'; return; }
     for (const p of partite) {
@@ -925,9 +937,10 @@ async function caricaChesscom() {
       ul.append(li);
     }
   } catch (e) {
+    if (mio !== caricamento) return;
     err.textContent = e instanceof TypeError ? 'Connessione a chess.com non riuscita: controlla internet.' : e.message;
   } finally {
-    btn.disabled = false; btn.textContent = '⬇ Carica da chess.com';
+    if (mio === caricamento) { btn.disabled = false; btn.textContent = '⬇ Carica da chess.com'; }
   }
 }
 

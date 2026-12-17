@@ -61,7 +61,17 @@
           <h2>Le tue ultime partite su chess.com</h2>
           <p class="muto">Scarica le partite del nome utente qui sopra: scegli quella da analizzare.</p>
         </div>
-        <button id="btn-chesscom">⬇ Carica da chess.com</button>
+        <div class="cc-comandi">
+          <label class="cc-quante">Quante
+            <select id="cc-quante" aria-label="Quante partite caricare">
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <button id="btn-chesscom">⬇ Carica da chess.com</button>
+        </div>
       </div>
       <p class="errore-pgn" id="errore-cc" role="alert"></p>
       <ul class="salvate cc-lista" id="cc-lista"></ul>

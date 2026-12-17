@@ -158,6 +158,9 @@
 /* ── Partite da chess.com ─────────────── */
 .cc-testa { margin-top: 0; align-items: flex-start; }
 .cc-testa .muto { margin: 0; }
+.cc-comandi { display: flex; align-items: center; gap: .5rem; }
+.cc-quante { display: flex; align-items: center; gap: .35rem; color: var(--muto); font-size: .85rem; }
+.cc-quante select { font: inherit; color: var(--testo-forte); background: var(--bg); border: 1px solid var(--bordo, #444); border-radius: 6px; padding: .35rem .4rem; }
 .cc-lista { max-height: 340px; overflow-y: auto; margin-top: .3rem; }
 .cc-esito { font-style: normal; font-size: .75rem; font-weight: 700; padding: .1rem .45rem; border-radius: 3px; margin-right: .3rem; }
 .cc-esito.vinta { background: #3e5a1f; color: #d9f0bd; }
