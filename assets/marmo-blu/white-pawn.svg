@@ -1,15 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-   <linearGradient id="polish" x2="95%" y2="22%"><stop stop-color="#fff9ef"/><stop offset=".23" stop-color="#fff5e8"/><stop offset=".58" stop-color="#f7e9d9"/><stop offset="1" stop-color="#edddcb"/></linearGradient>
-   <linearGradient id="arc" x2="100%" y2="20%"><stop stop-color="#f1e0cf"/><stop offset=".22" stop-color="#fff9ef"/><stop offset=".58" stop-color="#f7e9d9"/><stop offset="1" stop-color="#d1bda7"/></linearGradient>
-   <radialGradient id="orb" cx="30%" cy="24%" r="80%"><stop stop-color="#fff9ef"/><stop offset=".58" stop-color="#f7e9d9"/><stop offset="1" stop-color="#d1bda7"/></radialGradient>
-   <filter id="silk" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="2" stitchTiles="stitch" result="raw"/>
-    <feColorMatrix in="raw" type="saturate" values="0" result="mono"/>
-    <feComposite in="mono" in2="SourceAlpha" operator="in" result="clip"/>
-    <feBlend in="SourceGraphic" in2="clip" mode="multiply"/>
-   </filter>
-   <g id="shape" stroke="#100e0d" stroke-linejoin="round" stroke-linecap="round"><path d="M22 91 C22 84 25 83 30 79 Q42 69 44 49 H56 Q58 69 70 79 C75 83 78 84 78 91 Z" fill="url(#polish)" stroke-width="1.95"/><circle cx="50" cy="31" r="10.6" fill="url(#orb)" stroke-width="1.95"/><path d="M43 40 H57 L68 50 H32Z" fill="url(#arc)" stroke-width="1.95"/></g>
-  </defs>
-  <use href="#shape"/><use href="#shape" filter="url(#silk)" opacity="0.10"/>
-  </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 95 95">
+ <defs>
+  <linearGradient id="face" x1="0" x2="1" y1=".1" y2=".23"><stop offset="0" stop-color="#fffef9"/><stop offset="0.1" stop-color="#fff9ec"/><stop offset="0.29" stop-color="#fff0da"/><stop offset="0.54" stop-color="#ffe7c9"/><stop offset="0.77" stop-color="#f6dcbb"/><stop offset="0.96" stop-color="#dbb995"/><stop offset="1" stop-color="#eaccaa"/></linearGradient><radialGradient id="pearl" cx=".31" cy=".21" r=".83"><stop offset="0" stop-color="#ffffff"/><stop offset="0.22" stop-color="#fff9ec"/><stop offset="0.54" stop-color="#ffe7c9"/><stop offset="0.88" stop-color="#eaccaa"/><stop offset="1" stop-color="#dbb995"/></radialGradient><linearGradient id="lip" x1="0" x2="1" y1=".1" y2=".23"><stop offset="0" stop-color="#fff0da"/><stop offset="0.26" stop-color="#fffef9"/><stop offset="0.44" stop-color="#fff0da"/><stop offset="0.62" stop-color="#f6dcbb"/><stop offset="0.88" stop-color="#dbb995"/><stop offset="1" stop-color="#eaccaa"/></linearGradient><linearGradient id="band" x1=".28" y1=".1" x2=".49" y2="1"><stop offset="0" stop-color="#fff0da"/><stop offset="0.13" stop-color="#fff9ec"/><stop offset="0.43" stop-color="#ffe7c9"/><stop offset="0.66" stop-color="#f6dcbb"/><stop offset="1" stop-color="#dbb995"/></linearGradient><linearGradient id="foot" x1="0" y1=".53" x2="1" y2=".62"><stop offset="0" stop-color="#fffef9"/><stop offset="0.1" stop-color="#fff9ec"/><stop offset="0.29" stop-color="#fff0da"/><stop offset="0.48" stop-color="#f6dcbb"/><stop offset="0.64" stop-color="#f6dcbb"/><stop offset="0.84" stop-color="#dbb995"/><stop offset="1" stop-color="#cda77f"/></linearGradient>
+  <filter id="fibra" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".22 .47" numOctaves="2" seed="52" result="fibers"/>
+    <feColorMatrix in="fibers" type="matrix" values="0.7 0.6 0.5 0 -0.4 0.7 0.6 0.5 0 -0.4 0.7 0.6 0.5 0 -0.4 0 0 0 0 1" result="gray"/>
+    <feComposite in="gray" in2="SourceAlpha" operator="in" result="texture"/>
+    <feBlend in="SourceGraphic" in2="texture" mode="overlay"/>
+  </filter>
+  <g id="pezzo" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" shape-rendering="geometricPrecision"><path d="M21.3 87.1 Q21.3 80.9 27.1 77.3 C35.9 71.8 39.9 61.2 42 47.8 H53 C55.1 61.2 59.1 71.8 67.9 77.3 Q73.7 80.9 73.7 87.1 Z" fill="url(#foot)" stroke="#000104" stroke-width="1.88"/><path d="M25.2 85.4 C25.3 80 29.8 79.9 34.1 74.4 Q41.8 65 43.2 50" stroke="#fffcf6" stroke-width="3.3" fill="none" opacity="0.39"/><circle cx="47.5" cy="30.1" r="10.15" fill="url(#pearl)" stroke="#000104" stroke-width="1.82"/><path d="M41.1 39.1 H53.9 L64.4 48.3 H30.6 Z" fill="url(#lip)" stroke="#000104" stroke-width="1.88"/></g>
+ </defs>
+ <use href="#pezzo"/><use href="#pezzo" filter="url(#fibra)" opacity="0.042"/>
+</svg>
