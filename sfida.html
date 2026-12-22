@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Scacchi">
-  <meta name="theme-color" content="#161512">
+  <meta name="theme-color" content="#000000">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icona-180.png">
   <link rel="icon" href="assets/icona-180.png">
@@ -24,17 +24,18 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/sfida.css">
   <link rel="stylesheet" href="css/telefono.css">
+  <link rel="stylesheet" href="css/viola.css">
 </head>
 <body>
   <header class="top">
-    <h1>♞ Sfida</h1>
+    <h1>Sfida</h1>
     <nav class="menu">
-      <a href="index.html">Aperture</a>
-      <a href="sfida.html" class="attivo">Sfida</a>
-      <a href="revisione.html">Revisione partita</a>
-      <a href="errori.html">I miei errori</a>
-      <a href="puzzle.html">Puzzle</a>
-      <a href="allena.html">Allenamento</a>
+      <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 4.800 7 4.500 3.500 4.800v13.700c3.500-.3 6.500 0 8.500 1.700 2-1.700 5-2 8.500-1.700V4.800C17 4.500 14 4.800 12 6.500zM12 6.500v13.700"/></svg>Aperture</a>
+      <a href="sfida.html" class="attivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L10.500 21 19 10.500h-6z"/></svg>Sfida</a>
+      <a href="revisione.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500"/></svg><span class="lungo">Revisione partita</span><span class="corto">Revisione</span></a>
+      <a href="errori.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.1"/></svg><span class="lungo">I miei errori</span><span class="corto">Errori</span></a>
+      <a href="puzzle.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.600 0H17v4.200a2.300 2.300 0 1 1 0 4.600V21H4z"/></svg>Puzzle</a>
+      <a href="allena.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5"/></svg><span class="lungo">Allenamento</span><span class="corto">Allena</span></a>
     </nav>
     <div class="stats" id="stats"></div>
   </header>
@@ -84,6 +85,7 @@
   <script type="module" src="js/sfida.js"></script>
   <script type="module" src="js/stile.js"></script>
   <script type="module" src="js/backup.js"></script>
+  <script type="module" src="js/viola.js"></script>
   <script type="module" src="js/analisi-sfondo.js"></script>
 </body>
 </html>

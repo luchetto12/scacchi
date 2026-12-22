@@ -1,0 +1,183 @@
+/* Stile «Viola»: lo stesso dell'app Ripetizioni. Va caricato dopo gli altri fogli e cambia solo l'aspetto. */
+:root {
+  color-scheme: dark;
+  --bg: #000; --bg2: #100e14; --bg3: #1d1a24;
+  --testo: #cdc9d6; --testo-forte: #fff; --muto: #9d98a8;
+  --verde: #57ff3c; --verde-chiaro: #57ff3c; --rosso: #ff4f6d; --blu: #8d52ff; --giallo: #ffb84a; --raggio: 13px;
+  --viola: #7a2cff; --viola-ink: #bd8cff;
+  --panel: linear-gradient(137deg, #131117 5%, #09080b 76%);
+  --key: radial-gradient(120% 120% at 50% 0, #2b2733, #131117 75%);
+  --hair: rgb(255 255 255 / .07);
+  --edge: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .06);
+  --edge-key: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .08), 0 4px 10px rgb(0 0 0 / .45);
+  /* il tasto da premere: nero, con un filo viola e un po' di luce intorno */
+  --viola-tasto: radial-gradient(70% 100% at 50% 125%, rgb(122 44 255 / .75), transparent 75%), radial-gradient(34% 110% at 0 120%, rgb(87 255 60 / .32), transparent 75%), radial-gradient(34% 110% at 100% 120%, rgb(255 132 32 / .4), transparent 75%), linear-gradient(180deg, #17131f, #08060c);
+  --alone: 0 -6px 54px 6px rgb(122 44 255 / .5), -22px 20px 56px -6px rgb(87 255 60 / .26), 22px 20px 56px -6px rgb(255 132 32 / .34);
+  --violet-key: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(150 92 255 / .7), 0 0 24px rgb(122 44 255 / .5), -12px 6px 26px -6px rgb(87 255 60 / .3), 12px 6px 26px -6px rgb(255 132 32 / .36);
+}
+html { background: #000; scrollbar-color: #2b2733 #000; }
+.linee, .riepilogo, .mosse, .cc-lista, .sbagliate { scrollbar-width: thin; scrollbar-color: #2b2733 transparent; }
+body { background: none; font: 15.5px/1.42 -apple-system, "Inter", "Segoe UI Variable Text", system-ui, Roboto, sans-serif; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; height: 100vh; background: radial-gradient(75% 52% at 50% -8%, rgb(122 44 255 / .55), rgb(122 44 255 / .14) 55%, transparent 80%), radial-gradient(42% 46% at -4% 34%, rgb(87 255 60 / .17), transparent 75%), radial-gradient(42% 46% at 104% 46%, rgb(255 132 32 / .2), transparent 75%); pointer-events: none; }
+:focus-visible, button:focus-visible { outline: 2px solid var(--viola-ink); outline-offset: 2px; }
+
+/* tasti */
+button, .scelta, .azioni #btn-caso, .linee .sync button { background: var(--key); border: 0; box-shadow: var(--edge-key); border-radius: var(--raggio); color: var(--testo-forte); font-weight: 500; }
+button:hover, .azioni #btn-caso:hover { background: var(--key); filter: brightness(1.2); }
+button:active { transform: translateY(1px); }
+button.primario, .azioni button.primario, button.primario:hover { background: var(--viola-tasto); color: #fff; font-weight: 600; box-shadow: var(--violet-key); }
+button.primario:hover { box-shadow: var(--violet-key), 0 0 30px rgb(122 44 255 / .35); }
+.azioni button.si, .blunder-azioni button.si, .azioni button.no, .blunder-azioni button.no { --t: 87 255 60; background: radial-gradient(90% 90% at 50% 125%, rgb(var(--t) / .3), transparent 72%), linear-gradient(180deg, #17131f, #08060c); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(var(--t) / .5), 0 0 18px rgb(var(--t) / .2); }
+.azioni button.no, .blunder-azioni button.no { --t: 255 79 109; }
+button.si > .ic, button.no > .ic { stroke: rgb(var(--t)); }
+
+/* in alto */
+.top { border: 0; align-items: center; }
+.top h1 { font-size: 1.45rem; letter-spacing: -.022em; }
+.menu { padding: 4px; border-radius: 16px; background: var(--panel); box-shadow: var(--edge); gap: 2px; }
+.menu a { border-radius: 12px; font-weight: 500; }
+.menu a svg { display: none; flex: none; }
+.menu .corto { display: none; }
+.menu a:hover { background: rgb(255 255 255 / .05); }
+.menu a.attivo { background: var(--key); box-shadow: var(--edge-key); }
+.scelta, select { border-radius: 11px; }
+
+/* riquadri */
+.linee, .pannello, .carta, .riepilogo, .quiz-titolo, .backup-menu, .benvenuto-carta { background: var(--panel); box-shadow: var(--edge), 0 24px 44px -20px rgb(0 0 0 / .8); border: 0; border-radius: 20px; }
+.pannello { padding: 1.1rem; }
+.linee { padding: .7rem .5rem; }
+.linee h3, .riepilogo h3, .linea-gruppo, .es-tipo, .hud-et { text-transform: none; letter-spacing: 0; font-size: .84rem; font-weight: 500; }
+.linee h3 { margin: .8rem .6rem .35rem; }
+.linee button, .linee button:hover { background: none; box-shadow: none; border-radius: 12px; }
+.linee button:hover { background: rgb(255 255 255 / .05); filter: none; }
+.linee button.attiva, .linee button.tipo-riga.attiva { background: linear-gradient(90deg, rgb(122 44 255 / .34), rgb(122 44 255 / .08)); box-shadow: inset 0 0 0 1px rgb(189 140 255 / .28); }
+.linea-nome, .es-titolo { font-size: 1.2rem; letter-spacing: -.012em; }
+.es-tipo, .linea-gruppo { color: var(--viola-ink); }
+.linee button.tipo-riga { grid-template-columns: 34px 1fr auto; gap: 0 .7rem; padding: .34rem .6rem; min-height: 44px; }
+.tipo-riga .nome { font-weight: 500; }
+
+/* tessere colorate come quelle degli studenti */
+.tipo-riga .ico { --c: #7a2cff; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; font-size: .95rem; color: color-mix(in srgb, var(--c) 25%, #fff); background: radial-gradient(110% 110% at 50% 0, color-mix(in srgb, var(--c) 78%, #000), color-mix(in srgb, var(--c) 24%, #000) 85%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 0 0 1px rgb(255 255 255 / .08); }
+.tipo-riga .ico:empty { visibility: hidden; }
+.tipo-riga .ico svg { width: 19px; height: 19px; }
+.ico svg, .menu svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tipo-riga .quanti b { color: var(--verde); }
+
+/* giudizio: una luce colorata dietro al vetro, invece della riga di lato */
+.feedback, .es-errore, .es-domanda, .sync, .fine, .hud-box, .giocatore, .repertorio, .solo-gravi, .cavallo-vera { --c: #6b6478; border: 0; border-radius: 16px; box-shadow: var(--edge); background: radial-gradient(100% 130% at 50% -10%, color-mix(in srgb, var(--c) 34%, #000), color-mix(in srgb, var(--c) 9%, #050307) 85%); }
+.feedback { padding: .9rem 1rem; }
+.feedback strong { font-size: 1.05rem; letter-spacing: -.005em; }
+.feedback.info, .es-domanda { --c: #7a2cff; background: radial-gradient(100% 130% at 50% -10%, color-mix(in srgb, var(--c) 42%, #000), color-mix(in srgb, var(--c) 9%, #050307) 85%); }
+.feedback.ok, .feedback.fine, .sync.ok { --c: #2fae1c; }
+.feedback.ok strong { color: var(--verde); text-shadow: 0 0 14px rgb(87 255 60 / .5); }
+.feedback.errore, .sync.errore { --c: #ff2f55; }
+.feedback.errore strong { color: #ff8197; }
+.feedback.quasi, .es-errore, .cavallo-vera { --c: #e08a1a; }
+.sync.lavoro { --c: #7a2cff; }
+.vai-blunder, .torna-blunder { background: var(--key); border: 0; border-radius: 16px; box-shadow: var(--edge-key); }
+.vai-blunder:hover, .torna-blunder:hover { background: var(--viola-tasto); box-shadow: var(--violet-key); }
+.vai-blunder small { color: rgb(255 255 255 / .68); }
+.es-decisivo { background: rgb(255 79 109 / .16); color: #ffb3c0; border-radius: 10px; }
+.modo.pratica { background: rgb(122 44 255 / .22); color: #d9c2ff; border: 0; box-shadow: inset 0 0 0 1px rgb(189 140 255 / .35); border-radius: 11px; }
+.modo.partita { background: rgb(87 255 60 / .13); color: #a6ff96; border: 0; box-shadow: inset 0 0 0 1px rgb(87 255 60 / .3); border-radius: 11px; }
+
+/* numeri, elenchi, campi */
+.stats b { color: #fff; font-weight: 600; }
+.mosse { background: #000; box-shadow: var(--edge); }
+.mosse .n, .mosse .testa .m, .mosse .testa .n { background: #0d0b11; }
+.salvate li + li { border-color: var(--hair); }
+.salvate button.apri, .salvate button.elimina, .momenti button, .azioni .elimina-es, .chiudi-var, .rep-vai { background: none; box-shadow: none; }
+.salvate button.apri { padding-block: .8rem; }
+.salvate button.apri:hover, .momenti button:hover { background: linear-gradient(90deg, transparent, rgb(122 44 255 / .16), transparent); filter: none; }
+.cc-esito, .es-esito { border-radius: 8px; padding: .16rem .5rem; }
+.vinta:not(.es-esito) { background: rgb(87 255 60 / .15) !important; color: #7dff68 !important; }
+.persa:not(.es-esito) { background: rgb(255 79 109 / .16) !important; color: #ff9db0 !important; }
+.patta { background: rgb(255 255 255 / .1) !important; color: #d5d1de !important; }
+#pgn, .riga input, .cc-quante select, .benvenuto-carta input, .rep-scelta select { background: #000; border: 1px solid rgb(255 255 255 / .12); border-radius: 12px; }
+#pgn:focus, .riga input:focus { outline: 0; border-color: var(--viola); box-shadow: 0 0 0 3px rgb(122 44 255 / .35); }
+.tipo-riga .barra { background: rgb(255 255 255 / .08); }
+.tipo-riga .barra i.fatti { background: var(--viola); }
+.tipo-riga .barra i.imparati { background: var(--verde); }
+.pallino { background: #3a3543; }
+.pallino.lv1, .pallino.lv2 { background: #6a1cf0; } .pallino.lv3, .pallino.lv4 { background: #a66bff; }
+.pallino.lv5, .pallino.lv6 { background: var(--verde); box-shadow: 0 0 8px rgb(87 255 60 / .7); }
+.barra-av div { background: linear-gradient(90deg, #6a1cf0, #9a56ff); }
+.giocatore.tu { outline-color: var(--viola); }
+.grafico { background: #1d1a24; border-radius: 12px; }
+
+/* scacchiera: cornice nera con un filo di luce e l'alone viola dietro. Il tema Legno tiene la sua cornice di legno. */
+html .board-wrap, html.tema-marmo .centro .board-wrap { box-shadow: 0 0 0 6px #0c0a11, 0 0 0 7px rgb(255 255 255 / .11), var(--alone); }
+html.tema-marmo .centro .board-wrap::before { display: none; }
+html.tema-legno .centro .board-wrap { box-shadow: var(--alone); }
+@keyframes lampo-verde { 0%, 35% { box-shadow: 0 0 0 6px #57ff3c, 0 0 38px 10px rgb(87 255 60 / .6); } }
+@keyframes lampo-giallo { 0%, 35% { box-shadow: 0 0 0 6px #ffb84a, 0 0 38px 10px rgb(255 184 74 / .6); } }
+
+/* telefono: barra di vetro in basso con le icone, come nell'altra app */
+@media (max-width: 760px) {
+  .top { padding: calc(.7rem + env(safe-area-inset-top)) .75rem .3rem; }
+  .stats { font-size: .82rem; }
+  .menu { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); width: calc(100vw - 20px); max-width: 480px; height: 64px; padding: 6px; gap: 2px; border-radius: 20px; overflow: visible; background: rgb(14 12 18 / .82); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: var(--edge), 0 10px 34px rgb(0 0 0 / .7); }
+  .menu a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; font-size: 11px; border-radius: 14px; }
+  .menu a svg { display: block; width: 22px; height: 22px; }
+  .menu .lungo { display: none; } .menu .corto { display: inline; }
+  .menu a.attivo { color: #fff; }
+  .layout, .inserisci { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+  .pannello { padding: .9rem; border-radius: 20px; }
+  .blunder-domanda { font-size: 1.12rem; font-weight: 600; letter-spacing: -.01em; }
+  .pagina-blunder .blunder-azioni button { min-height: 50px; }
+  .torna-blunder { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body[data-modo] .linee { box-shadow: none; }
+  body[data-modo] .linee button.tipo-riga { background: var(--key); box-shadow: var(--edge-key); border-radius: 13px; padding: .3rem .8rem .3rem .35rem; }
+  body[data-modo] .linee button.tipo-riga.attiva { background: var(--viola-tasto); box-shadow: var(--violet-key); }
+}
+.tipo-riga:has(.desc) .ico, .tipo-riga:has(.barra) .ico { grid-row: 1 / span 2; }
+@media (max-width: 760px) {
+  .azioni button { font-size: .92rem; padding-inline: .5em; }
+  .top { position: relative; padding-right: 3.6rem; }
+  .backup { position: absolute; right: .75rem; top: calc(.55rem + env(safe-area-inset-top)); }
+}
+/* icone a linea nei tasti (messe da js/viola.js al posto delle emoji) */
+button > .ic, .vai-blunder .ic { width: 1.2em; height: 1.2em; margin-right: .45em; vertical-align: -.24em; fill: none; stroke: var(--viola-ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* finestre medie del PC: i nomi corti nel menu lasciano posto ai numeri */
+@media (min-width: 761px) and (max-width: 1500px) { .menu .lungo { display: none; } .menu .corto { display: inline; } }
+@media (min-width: 761px) { .stats span { white-space: nowrap; } .top .apertura { display: none; } }
+@media (max-width: 760px) { body[data-modo] .linee button.tipo-riga .ico { grid-row: auto; } }
+.sync:is(.lavoro, .ok, .errore, .pausa) { box-shadow: var(--edge); }
+/* un tocco di arancione e di verde anche nelle icone e nei numeri */
+.ic.lampadina { stroke: #ff9a45 !important; filter: drop-shadow(0 0 5px rgb(255 132 32 / .7)); }
+.ic.ripeti, .ic.dado { stroke: #6dff55 !important; filter: drop-shadow(0 0 5px rgb(87 255 60 / .6)); }
+.pagina-puzzle .stats span:nth-child(2) b { color: #6dff55; text-shadow: 0 0 12px rgb(87 255 60 / .6); }
+.pagina-puzzle .stats span:nth-child(4) b { color: #ff9a45; text-shadow: 0 0 12px rgb(255 132 32 / .6); }
+/* il tasto principale: nero, con una luce viola fluo che scorre lungo il bordo */
+@property --giro { syntax: "<angle>"; inherits: true; initial-value: 130deg; }
+@keyframes giro { to { --giro: 490deg; } }
+button.primario:not(.salta), .azioni button.primario:not(.salta) {
+  --fluo: conic-gradient(from var(--giro), #4a1a8c 0 38%, #a020ff 55%, #c65cff 66%, #f3dcff 71%, #c65cff 75%, #7a22d8 84%, #4a1a8c 92%);
+  position: relative; isolation: isolate; border: 0; color: #fff; background: none;
+  box-shadow: 0 0 10px rgb(168 40 255 / .28), 0 0 32px rgb(150 30 255 / .3);
+  animation: giro 5s linear infinite; transition: box-shadow .2s;
+}
+/* il riflesso sfumato della luce, dietro */
+button.primario:not(.salta)::before { content: ""; position: absolute; inset: -1px; z-index: -2; border-radius: 14px; background: var(--fluo); filter: blur(9px); opacity: .75; transition: opacity .2s; }
+/* il nero e il filo di luce, davanti */
+button.primario:not(.salta)::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; border: 1.5px solid transparent; background: radial-gradient(80% 90% at 50% 125%, rgb(160 40 255 / .38), transparent) padding-box, linear-gradient(#0d0a12, #060409) padding-box, var(--fluo) border-box; }
+button.primario:not(.salta):hover { filter: none; background: none; box-shadow: 0 0 14px rgb(168 40 255 / .5), 0 0 44px rgb(150 30 255 / .5); }
+button.primario:not(.salta):hover::before { opacity: 1; }
+button.primario:not(.salta):active { transform: scale(.98); }
+button.primario.salta, button.primario.salta:hover { background: var(--key); box-shadow: var(--edge-key); }
+@media (prefers-reduced-motion: reduce) { button.primario { animation: none !important; } }
+/* finestre strette ma basse: la scacchiera sta tutta sopra il menu fisso */
+@media (min-width: 500px) and (max-width: 760px) {
+  html body .layout .centro .board-wrap { width: min(640px, calc(100vw - 1rem - 30px), max(300px, calc(100vh - 170px))); }
+}
+/* scheda dell'esercizio: niente fondi colorati, il colore sta solo in un pallino e nel testo dell'errore */
+#es-info .es-esito, #es-info .es-decisivo, #es-info .es-livello { --p: #9d98a8; display: flex; align-items: center; gap: .55rem; margin-top: .3rem; padding: 0; background: none; border-radius: 0; font-size: .85rem; font-weight: 600; color: var(--testo-forte); }
+#es-info .es-esito:empty, #es-info .es-decisivo[hidden] { display: none; }
+.es-esito::before, .es-decisivo::before, .es-livello::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--p); box-shadow: 0 0 8px var(--p); }
+#es-info .es-esito.vinta { --p: #57ff3c; }
+#es-info .es-esito.persa, #es-info .es-decisivo { --p: #ff4f6d; }
+#es-info .es-livello { --p: #a855ff; color: var(--muto); font-weight: 400; }
+html .es-errore { padding: .7rem .85rem; gap: .2rem; background: var(--panel); box-shadow: var(--edge); }
+.es-errore .et { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.es-errore b { font-size: 1.1rem; }
+.es-errore .cl { color: #ff8298; }
