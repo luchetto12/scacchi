@@ -345,7 +345,7 @@ function disegnaErrori() {
     s.querySelector('b').textContent = l.ap.nome;
     s.append(l.nome);
     const a = document.createElement('a');
-    a.href = `index.html?apertura=${encodeURIComponent(l.ap.id)}&linea=${l.ap.linee.findIndex((x) => x.mosse === l.id)}`;
+    a.href = `aperture.html?apertura=${encodeURIComponent(l.ap.id)}&linea=${l.ap.linee.findIndex((x) => x.mosse === l.id)}`;
     a.target = '_blank';
     a.title = 'Apri questa linea in Aperture (nuova scheda)';
     a.textContent = 'Studia →';

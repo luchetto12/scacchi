@@ -740,7 +740,7 @@ for (const a of APERTURE) {
   scelta.append(o);
 }
 scelta.addEventListener('change', () => { caricaApertura(scelta.value); scelta.blur(); });
-// Collegamento dalla Sfida ("Ripassa →"): index.html?apertura=ID&linea=N apre subito quella linea
+// Collegamento dalla Sfida ("Ripassa →"): aperture.html?apertura=ID&linea=N apre subito quella linea
 const par = new URLSearchParams(location.search);
 caricaApertura(par.get('apertura') || localStorage.getItem('scacchi-aperture-v1:scelta'));
 if (par.has('linea')) {

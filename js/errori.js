@@ -552,8 +552,11 @@ esercizi = leggiEsercizi();
 stato = leggiStato();
 if (filtro === 'forchetta') filtro = 'tema:f';
 if (!['tutti', 'decisivo'].includes(filtro) && !TIPI[filtro] && !(filtro.startsWith('tema:') && TEMI[filtro[5]])) filtro = 'tutti';
+// dalla home: errori.html?es=<id> parte da quell'esercizio e poi continua con tutti gli altri
+const voluto = esercizi[new URLSearchParams(location.search).get('es')];
+if (location.search) { filtro = 'tutti'; history.replaceState(null, '', location.pathname); }
 disegnaTipi();
-prossimo();
+if (voluto) avvia(voluto); else prossimo();
 inizia(avvisi).then(() => {
   if (!sessionStorage.getItem('prima-analisi')) return;   // arrivi dal benvenuto: si parte subito
   sessionStorage.removeItem('prima-analisi');

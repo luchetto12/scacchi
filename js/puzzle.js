@@ -419,6 +419,8 @@ function disegnaModi() {
 }
 
 calcolaPesi();
+// dalla home: puzzle.html?modo=ripasso
+if (location.search) { if (new URLSearchParams(location.search).get('modo') === 'ripasso') dati.modo = 'ripasso'; history.replaceState(null, '', location.pathname); }
 if (dati.modo !== 'te' && dati.modo !== 'ripasso' && !TEMI_PUZZLE[dati.modo]) dati.modo = 'te';
 disegnaStato();
 disegnaModi();

@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="assets/icona-180.png">
   <link rel="icon" href="assets/icona-180.png">
   <script src="js/pwa.js"></script>
-  <title>Scacchi · Aperture</title>
+  <title>Scacchi</title>
   <link rel="stylesheet" href="vendor/chessground.base.css">
   <link rel="stylesheet" href="vendor/chessground.brown.css">
   <link rel="stylesheet" href="vendor/chessground.cburnett.css">
@@ -24,76 +24,52 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/telefono.css">
   <link rel="stylesheet" href="css/viola.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body class="pagina-home">
   <header class="top">
-    <h1>Aperture</h1>
+    <h1>Scacchi</h1>
     <nav class="menu">
-      <a href="index.html" class="attivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 4.800 7 4.500 3.500 4.800v13.700c3.500-.3 6.500 0 8.500 1.700 2-1.700 5-2 8.500-1.700V4.800C17 4.500 14 4.800 12 6.500zM12 6.500v13.700"/></svg>Aperture</a>
-      <a href="sfida.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L10.500 21 19 10.500h-6z"/></svg>Sfida</a>
-      <a href="revisione.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500"/></svg><span class="lungo">Revisione partita</span><span class="corto">Revisione</span></a>
+      <a href="index.html" class="attivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4z"/></svg>Home</a>
+      <a href="aperture.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 4.800 7 4.500 3.500 4.800v13.700c3.500-.3 6.500 0 8.500 1.700 2-1.700 5-2 8.500-1.700V4.800C17 4.500 14 4.800 12 6.500zM12 6.500v13.700"/></svg>Aperture</a>
       <a href="errori.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.1"/></svg><span class="lungo">I miei errori</span><span class="corto">Errori</span></a>
       <a href="puzzle.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.600 0H17v4.200a2.300 2.300 0 1 1 0 4.600V21H4z"/></svg>Puzzle</a>
-      <a href="allena.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5"/></svg><span class="lungo">Allenamento</span><span class="corto">Allena</span></a>
+      <a href="revisione.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500"/></svg><span class="lungo">Revisione partita</span><span class="corto">Revisione</span></a>
     </nav>
-    <select id="scelta-apertura" class="scelta" aria-label="Scegli l'apertura"></select>
-    <span class="apertura" id="colore-apertura"></span>
     <div class="stats" id="stats"></div>
   </header>
 
-  <main class="layout">
-    <aside class="linee" id="lista-linee" aria-label="Linee del repertorio"></aside>
-
-    <section class="centro">
-      <div class="tavolo">
-        <div class="evalbar" id="evalbar" title="Valutazione di Stockfish">
-          <div class="evalbar-bianco" id="evalbar-bianco"></div>
-          <div class="evalbar-meta"></div>
-          <span class="evalbar-num" id="evalbar-num">0.0</span>
-        </div>
-        <div class="board-wrap"><div id="board" class="cg-wrap"></div></div>
-      </div>
-      <div class="sotto-tavolo">
-        <span class="modo pratica" id="modo">📖 Pratica apertura</span>
-        <button id="btn-indietro" title="Torna alla tua mossa precedente (freccia sinistra)">← Indietro</button>
-        <div class="motore" id="motore">Stockfish: avvio…</div>
-      </div>
-    </section>
-
-    <section class="pannello">
-      <div class="linea-info">
-        <div class="linea-gruppo" id="linea-gruppo"></div>
-        <div class="linea-nome" id="linea-nome"></div>
-        <div class="linea-stato" id="linea-stato"></div>
-      </div>
-
-      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-
-      <ol class="mosse" id="mosse"></ol>
-
-      <div class="azioni">
-        <button id="btn-mostra" title="Scorciatoia: H">💡 Mostra mossa</button>
-        <button id="btn-ricomincia" title="Scorciatoia: R">↺ Ricomincia</button>
-        <div class="gioca-riga" id="gioca-riga">
-          <label for="livello">Livello di Stockfish a fine linea</label>
-          <select id="livello" class="scelta" aria-label="Livello di Stockfish">
-            <option value="facile">Facile</option>
-            <option value="medio">Medio</option>
-            <option value="difficile">Difficile</option>
-          </select>
-        </div>
-        <div class="gioca-riga">
-          <span>Avversario in partita</span>
-          <button id="btn-auto" class="interruttore" aria-pressed="true" title="ON: Stockfish muove da solo · OFF: lo muovi tu, con la freccia rosa della sua mossa migliore"></button>
-        </div>
-        <button id="btn-prossima" class="primario" title="La prossima linea della stessa categoria · Scorciatoia: N o Invio">Prossima →</button>
-        <button id="btn-caso" class="primario caso" title="Una linea a caso di tutta l'apertura · Scorciatoia: C">🎲 A caso</button>
-      </div>
-      <p class="aiuto">H = mostra mossa · ← = indietro · R = ricomincia · N / Invio = prossima · C = a caso</p>
-    </section>
+  <main class="home">
+    <div>
+      <div id="arco"></div>
+      <button id="via" class="primario via">Inizia da qui →</button>
+      <section>
+        <h2>Da fare oggi</h2>
+        <a href="errori.html" class="riga" id="r-errori"><span class="ico" style="--c:#e0356b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.1"/></svg></span><span class="t"><b>I miei errori</b><small></small></span><span class="q"></span></a>
+        <a href="aperture.html" class="riga" id="r-aperture"><span class="ico" style="--c:#7a2cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 4.800 7 4.500 3.500 4.800v13.700c3.500-.3 6.500 0 8.500 1.700 2-1.700 5-2 8.500-1.700V4.800C17 4.500 14 4.800 12 6.500zM12 6.500v13.700"/></svg></span><span class="t"><b>Aperture</b><small></small></span><span class="q"></span></a>
+        <a href="puzzle.html" class="riga" id="r-puzzle"><span class="ico" style="--c:#2f7bff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.200a2.300 2.300 0 1 1 4.600 0H17v4.200a2.300 2.300 0 1 1 0 4.600V21H4z"/></svg></span><span class="t"><b>Puzzle</b><small></small></span><span class="q"></span></a>
+      </section>
+      <section>
+        <h2>Quando vuoi</h2>
+        <a href="sfida.html" class="riga"><span class="ico" style="--c:#e8622c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.500h6L10.500 21 19 10.500h-6z"/></svg></span><span class="t"><b>Sfida</b><small>una linea a caso, a memoria</small></span></a>
+        <a href="allena.html" class="riga"><span class="ico" style="--c:#19a34a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5"/></svg></span><span class="t"><b>Allenamento</b><small>mosse sicure, tattiche e finali</small></span></a>
+        <a href="blunder.html" class="riga"><span class="ico" style="--c:#00a7b5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12v.1"/></svg></span><span class="t"><b>Allenamento blunder</b><small>la mossa è sicura o è un errore?</small></span></a>
+      </section>
+    </div>
+    <div class="destra">
+      <section id="prossimo" hidden>
+        <h2>Il prossimo errore da rigiocare</h2>
+        <p id="prossimo-testo"></p>
+        <a id="prossimo-link" class="centro" href="errori.html" aria-label="Rigioca questo errore"><span class="board-wrap"><span id="board" class="cg-wrap"></span></span></a>
+      </section>
+      <section id="ultima" hidden>
+        <h2>Ultima partita</h2>
+        <a href="revisione.html" class="riga" id="ultima-link"><span class="ico" style="--c:#7a2cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500"/></svg></span><span class="t"><b></b><small></small></span><span class="q sec">Rivedi</span></a>
+      </section>
+    </div>
   </main>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/home.js"></script>
   <script type="module" src="js/stile.js"></script>
   <script type="module" src="js/backup.js"></script>
   <script type="module" src="js/viola.js"></script>
