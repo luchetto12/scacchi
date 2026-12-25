@@ -130,7 +130,7 @@ function avvia(e) {
   box.querySelector('b').textContent = inParole(giocata);
   box.querySelector('.cl').textContent = `${CLASSI[e.classe].icona} ${CLASSI[e.classe].nome} · perdevi il ${e.persa}% di probabilità di vincere`;
   box.style.borderLeftColor = CLASSI[e.classe].colore;
-  scrivi('info', `Tocca a te (${e.colore === 'w' ? 'Bianco' : 'Nero'})`, ['Trova una mossa migliore di quella della partita.']);
+  scrivi('info', `Tocca a te (${e.colore === 'w' ? 'Bianco' : 'Nero'})`, [`Nella partita hai giocato ${inParole(giocata)}: trova una mossa migliore.`]);
   chiudiLibero();
   $('btn-soluzione').hidden = false;
   $('btn-prossimo').textContent = 'Salta →';

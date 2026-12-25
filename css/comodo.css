@@ -1,0 +1,95 @@
+/* ── Telefono: tutti i tasti sotto la scacchiera, sopra il menu, senza scorrere ──
+   js/comodo.js sposta messaggio e tasti dentro .centro; qui c'è l'aspetto.
+   --resto = altezza di tutto quello che non è scacchiera (varia da pagina a pagina): così la
+   scacchiera si stringe da sola sui telefoni più corti. */
+@media (max-width: 760px) {
+  body { --su: env(safe-area-inset-top, 0px); --giu: env(safe-area-inset-bottom, 0px); --resto: 420px; }
+  html body .layout { padding-top: 0; }
+  .centro { gap: 6px; min-width: 0; }
+  /* barra di valutazione sottile e scacchiera sempre dentro lo schermo */
+  .tavolo { gap: 11px; justify-content: center; }
+  .evalbar { width: 8px; border-radius: 4px; }
+  .evalbar-num { display: none; }
+  html body .layout .centro .board-wrap { min-width: 0; max-width: none; width: min(640px, calc(100vw - 1rem - 26px), max(250px, calc(100vh - var(--resto) - var(--su) - var(--giu)))); }
+  @supports (height: 100svh) {
+    html body .layout .centro .board-wrap { width: min(640px, calc(100vw - 1rem - 26px), max(250px, calc(100svh - var(--resto) - var(--su) - var(--giu)))); }
+  }
+  .catturati { padding-left: 10px; min-height: 20px; }
+  .catturati .gruppo i { width: 19px; height: 19px; }
+
+  /* messaggio breve: se il testo continua, un tocco lo apre tutto */
+  .centro > .feedback { position: relative; margin: 0; box-sizing: border-box; height: var(--alto, 76px); padding: .5rem .8rem; border-radius: 14px; overflow: hidden; font-size: .86rem; line-height: 1.3; }
+  .centro > .feedback[data-aperto] { height: auto; min-height: var(--alto, 76px); }
+  .centro > .feedback strong { font-size: .95rem; }
+  .centro > .feedback :is(.nota, .righe, p) { margin-top: .1rem; margin-bottom: 0; }
+  .centro > .feedback .righe { padding-left: 1.1rem; }
+  .centro > .feedback[data-lungo] { cursor: pointer; padding-right: 2.1rem; }
+  .centro > .feedback[data-lungo]::after { content: ""; position: absolute; right: .9rem; bottom: .8rem; width: 8px; height: 8px; border: solid #c9b0ff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .centro > .feedback[data-aperto]::after { transform: rotate(225deg); bottom: .55rem; }
+  .centro > .feedback .es-errore { padding: 0; margin: 0 0 .2rem; background: none; box-shadow: none; font-size: .82rem; flex-flow: row wrap; gap: 0 .35rem; }
+  .centro > .feedback .es-errore b { font-size: .82rem; }
+  .centro > .feedback .es-errore .cl { display: none; }
+  .centro > .feedback[data-aperto] .es-errore .cl { display: inline; }
+
+  /* i tasti */
+  .centro > .azioni { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .centro > .azioni button, .centro .fila button { flex: 1 1 calc(50% - 6px); min-width: 0; min-height: 48px; margin: 0; padding: .2rem .4rem; border-radius: 14px; font-size: .88rem; font-weight: 600; line-height: 1.15; white-space: normal; }
+  .centro > .azioni button.primario { font-size: 1rem; }
+  .centro [hidden] { display: none !important; }
+  .fila { display: flex; gap: 6px; flex: 1 1 100%; min-width: 0; }
+  .centro .fila button { flex: 1 1 0; }
+  button.tasto { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .centro button.tasto { min-height: 52px; font-size: .78rem; }
+  button.tasto svg { width: 21px; height: 21px; margin: 0; fill: none; stroke: #cfc9da; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .casella { position: relative; flex: 1 1 0; min-width: 0; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); color: #fff; font-size: .78rem; font-weight: 600; }
+  .centro .fila button.casella { background: none; min-height: 52px; font-size: .78rem; }
+  .casella small { font-size: .68rem; font-weight: 400; color: var(--muto); }
+  .casella select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .centro .fila #btn-prossima { flex: 2 1 6px; font-size: 1.05rem; }
+  .centro > .motore { min-height: 0; margin: 0; padding: 0 .3rem; font-size: .76rem; text-align: center; }
+  .centro > .motore:empty { display: none; }
+  .pannello:not(:has(> :not([hidden], .aiuto, :empty))) { display: none; }
+
+  /* Aperture */
+  .pagina-aperture .sotto-tavolo { display: none; }
+  /* I miei errori */
+  .pagina-errori .sotto-tavolo { display: none; }
+  .pagina-errori .libero-azioni { display: contents; }
+  /* Revisione */
+  .pagina-revisione { --alto: 104px; --resto: 420px; }
+  .pagina-revisione .navigazione { flex-wrap: nowrap; gap: 6px; margin: 0; padding: 0; }
+  .pagina-revisione .legenda { display: none; }
+  /* Sfida */
+  .pagina-sfida { --resto: 466px; }
+  .pagina-sfida .pannello > .fine { order: -1; }
+  .pagina-sfida .quiz-titolo { min-height: 0; padding: .4rem .8rem; }
+  .pagina-sfida .qt-linea { font-size: .84rem; }
+  .pagina-sfida .hud-box { flex-direction: row; justify-content: center; gap: .4rem; padding: .25rem .4rem; min-height: 34px; }
+  .pagina-sfida .hud-et { text-transform: none; letter-spacing: 0; }
+  .pagina-sfida .hud .cuori, .pagina-sfida .hud .serie, .pagina-sfida .hud .punti { font-size: 1rem; }
+  .pagina-sfida .centro > .azioni { flex-direction: row; }
+  .pagina-sfida .spunta { flex: 1 1 calc(50% - 6px); min-width: 0; min-height: 34px; font-size: .74rem; line-height: 1.2; }
+  body:has(#errori-box[hidden]) #btn-rifai { display: none; }
+  /* Puzzle e Allenamento blunder: la domanda fa da messaggio */
+  .centro > .blunder-domanda { margin: .2rem 0; font-size: 1.02rem; line-height: 1.25; }
+  .pagina-blunder .centro > .blunder-azioni { margin-top: 0; }
+  .pagina-blunder .centro > .blunder-azioni button.largo { flex-basis: 100%; }
+  .pagina-blunder .punti { margin: 0; }
+  /* la spiegazione viene subito dopo i tasti */
+  .pagina-blunder .pannello > .feedback { order: -6; }
+  /* Allenamento */
+  body[data-modo] { --resto: 440px; --alto: 74px; }
+  body:is([data-modo="converti"], [data-modo="finali"], [data-modo="partita"]) { --resto: 464px; }
+  /* cinque tasti: tre sopra e due sotto, così la riga in più non finisce dietro al menu */
+  body[data-modo] .centro > .azioni:has(> button:nth-child(5)) button { flex-basis: 30%; font-size: .8rem; }
+  body[data-modo] .centro > .azioni:has(> button:nth-child(5)) button .ic { margin-right: .25em; }
+  html body[data-modo] .linee button.tipo-riga { display: flex !important; width: auto; }
+  html body[data-modo] .linee button.tipo-riga .nome { flex: none; }
+  body[data-modo] .sotto-tavolo:has(.orologio[hidden]) { display: none; }
+  body[data-modo] .sotto-tavolo { justify-content: center; }
+  body[data-modo] .orologio { font-size: 1.2rem; }
+  body[data-modo] .centro > .azioni button:is(.si, .no) { flex: 1 1 28%; font-size: .84rem; }
+  body[data-modo] .opzioni { grid-auto-flow: column; grid-template-columns: none; grid-template-rows: auto auto; grid-auto-columns: minmax(0, 1fr); gap: 2px 6px; font-size: .72rem; color: var(--muto); }
+  body[data-modo] .opzioni select { min-height: 38px; padding-block: .2rem; }
+  body[data-modo] .opzioni:not(:has(select ~ select)) { grid-auto-flow: row; grid-template-columns: auto 1fr; grid-template-rows: none; font-size: .84rem; }
+}

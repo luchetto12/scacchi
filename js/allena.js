@@ -868,7 +868,7 @@ const finali = {
     const p = this.pos;
     info('♟ Finali di pedoni · regola del quadrato', `Tocca al ${COLORE[g.turn()]}`, 'Il re bianco è troppo lontano per aiutare', '<div class="es-domanda"><b>Il pedone arriva a diventare donna?</b></div><div class="es-idea"></div>');
     $('es-info').querySelector('.es-idea').textContent = p.idea;
-    scrivi('info', 'Guarda il quadrato e rispondi', ['Attento a chi deve muovere.']);
+    scrivi('info', 'Il pedone arriva a diventare donna?', ['Guarda il quadrato. Attento a chi deve muovere.']);
     mostra(false);
     azioni([
       { testo: '✅ Sì, arriva', classe: 'si', tasto: 's', breve: 'sì', fn: () => this.rispondi(true) },

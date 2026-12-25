@@ -649,16 +649,22 @@ function aggiornaIconaVariante(v, j, classe) {
   s.style.background = c.colore; s.textContent = c.icona; s.title = c.nome;
 }
 
+// scorre solo l'elenco delle mosse, mai la pagina (sul telefono la scacchiera saltava via)
+function inVista(s) {
+  const ol = $('mosse'), a = s.getBoundingClientRect(), b = ol.getBoundingClientRect();
+  if (a.top < b.top) ol.scrollTop -= b.top - a.top;
+  else if (a.bottom > b.bottom) ol.scrollTop += a.bottom - b.bottom;
+}
 function evidenziaMossa() {
   for (const s of $('mosse').querySelectorAll('.m[data-i]')) {
     const on = !qui && +s.dataset.i === cur - 1;
     s.classList.toggle('corrente', on);
-    if (on) s.scrollIntoView({ block: 'nearest' });
+    if (on) inVista(s);
   }
   for (const s of $('mosse').querySelectorAll('.mv')) {
     const on = !!qui && +s.dataset.v === qui.v.id && +s.dataset.j === qui.pos - 1;
     s.classList.toggle('corrente', on);
-    if (on) s.scrollIntoView({ block: 'nearest' });
+    if (on) inVista(s);
   }
 }
 
