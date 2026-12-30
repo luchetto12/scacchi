@@ -1004,7 +1004,7 @@ disegnaSalvate();
   const s = q.get('partita') && leggiSalvate().find((x) => x.id === q.get('partita'));
   if (s) { apri(s.pgn, s.colore, s.val); mostra(+q.get('mossa') || 0); }
   // arrivi dall'allenamento blunder: un tasto per tornarci (nell'app sul telefono non c'è il tasto indietro)
-  const torna = { blunder: ['blunder.html', "← Torna all'allenamento blunder"], cavallo: ['blunder.html?solo=cavallo', '← Torna alle forchette'],
+  const torna = { punisci: ['punisci.html?riprendi', '← Torna a Punisci'], blunder: ['blunder.html', "← Torna all'allenamento blunder"], cavallo: ['blunder.html?solo=cavallo', '← Torna alle forchette'],
     inchiodatura: ['blunder.html?solo=inchiodatura', '← Torna alle inchiodature'] }[q.get('torna')];
   if (torna) {
     const a = document.createElement('a');

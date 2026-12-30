@@ -49,6 +49,11 @@ function puzzle() {
 
 const blunder = () => Object.values(leggi('scacchi-blunder-v1:visti', {})).filter((v) => v.ultimo >= inizioOggi()).length;
 
+function punisci() {
+  const d = leggi('scacchi-punisci-v1:dati', {});
+  return d.oggi?.g === new Date().toLocaleDateString('sv') ? d.oggi.n : 0;
+}
+
 function riga(id, link, testo, n) {
   $(id).href = link;
   $(id).querySelector('small').textContent = testo;
@@ -58,7 +63,7 @@ function riga(id, link, testo, n) {
 let cg, disegnato = false;
 function disegna() {
   const e = errori(), a = aperture(), p = puzzle();
-  const fatti = e.fatti + a.fatti + p.fatti + blunder();
+  const fatti = e.fatti + a.fatti + p.fatti + blunder() + punisci();
   const restano = Math.max(0, OBIETTIVO - fatti), coda = e.n + a.n + p.n;
   const linkErrori = e.primo ? `errori.html?es=${encodeURIComponent(e.primo.id)}` : 'errori.html';
 
