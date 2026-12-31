@@ -18,6 +18,7 @@ const TIPI = {
 const DATI = join(ROOT, 'dati');
 const FILE_DATI = join(DATI, `progressi-${PORT}.json`);
 
+let turno = Promise.resolve();   // un salvataggio alla volta
 async function apiDati(req, res) {
   if (req.method === 'GET') {
     try {
@@ -32,6 +33,9 @@ async function apiDati(req, res) {
   let lungo = 0;
   for await (const p of req) { lungo += p.length; if (lungo > 80e6) { res.writeHead(413).end(); return; } pezzi.push(p); }
   const corpo = Buffer.concat(pezzi);
+  await (turno = turno.then(() => salvaDati(corpo, res)).catch(() => {}));
+}
+async function salvaDati(corpo, res) {
   try {
     const nuovo = JSON.parse(corpo.toString('utf8'));
     if (typeof nuovo.n !== 'number' || typeof nuovo.dati !== 'object') throw new Error('formato');
@@ -39,7 +43,8 @@ async function apiDati(req, res) {
     // un browser rimasto indietro non può sovrascrivere dati più nuovi: deve prima ricaricarli
     let sulDisco = 0;
     try { sulDisco = +JSON.parse(await readFile(FILE_DATI, 'utf8')).n || 0; } catch { /* nessun file ancora */ }
-    if (nuovo.n <= sulDisco) { res.writeHead(409).end(); return; }
+    // "da" = il numero del file da cui è partito: se intanto è cambiato, deve prima unire le modifiche
+    if (nuovo.n <= sulDisco || (typeof nuovo.da === 'number' && nuovo.da !== sulDisco)) { res.writeHead(409).end(); return; }
     // se il nuovo salvataggio è molto più piccolo del vecchio, tengo una copia del vecchio (con la data nel nome)
     const vecchio = await stat(FILE_DATI).catch(() => null);
     if (vecchio && corpo.length < vecchio.size / 2) {
