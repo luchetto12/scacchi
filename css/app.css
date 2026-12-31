@@ -304,6 +304,10 @@ cg-board square.premove-dest.oc { background: radial-gradient(transparent 0%, tr
 .benvenuto-carta label { margin-top: .3rem; font-weight: 600; }
 .benvenuto-carta input { font: inherit; font-size: 1.05rem; padding: .7rem .8rem; border-radius: 8px; border: 1px solid #55524d; background: #161512; color: #fff; }
 .benvenuto-carta button { padding: .75rem 1rem; }
+.benvenuto-carta button:disabled { opacity: .45; box-shadow: none; cursor: default; }
+.pulizia-scelte { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.pulizia-scelte button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--viola-ink, #a78bfa); color: #fff; }
+.pulizia input { color-scheme: dark; min-width: 0; }
 .benvenuto-errore { color: #ff9a8a; font-size: .9rem; }
 .benvenuto-errore:empty { display: none; }
 .benvenuto-nota { font-size: .8rem; color: var(--muto); text-align: center; }

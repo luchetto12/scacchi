@@ -97,6 +97,6 @@ export async function ricominciaDaZero() {
     if ((k.startsWith('scacchi-') && !k.startsWith('scacchi-stile')) || k.startsWith('copia-') || k === FATTO || k === PRESI) localStorage.removeItem(k);
   }
   sessionStorage.clear();
-  try { await caches.delete('chesscom-mesi'); } catch { /* niente copia */ }
+  try { await caches.delete('chesscom-mesi'); await caches.delete('pulizia-tolti'); } catch { /* niente copia */ }
   location.href = 'index.html';
 }

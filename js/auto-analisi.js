@@ -10,6 +10,7 @@ const CHIAVE_UTENTE = 'scacchi-revisione-v1:utente';
 const CHIAVE_FATTE = 'scacchi-errori-v1:analizzate';   // id di tutte le partite già analizzate
 const CHIAVE_ATTIVA = 'scacchi-errori-v1:scan';         // 'on' = analisi in corso
 const CHIAVE_ULTIMA = 'scacchi-errori-v1:ultima';      // ora di fine della partita più recente già analizzata
+const CHIAVE_DA = 'scacchi-errori-v1:tieniDa';         // hai tolto gli errori vecchi: le partite prima di questo giorno non si analizzano
 const CACHE_MESI = 'chesscom-mesi';                     // copia dei mesi passati di chess.com (non fa parte dei progressi)
 
 const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
@@ -71,7 +72,9 @@ async function scaricaTutte(nome, avviso) {
     }
     partite.push(...(g.games || []).filter((p) => p.pgn && (p.rules || 'chess') === 'chess'));
   }
-  return partite.sort((a, b) => b.end_time - a.end_time);
+  const da = localStorage.getItem(CHIAVE_DA) || '';
+  const giorno = (g) => /\[Date "([\d.]+)"\]/.exec(g.pgn)?.[1] || '9';
+  return partite.filter((g) => giorno(g) >= da).sort((a, b) => b.end_time - a.end_time);
 }
 
 // ── Stato ──

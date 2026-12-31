@@ -55,6 +55,7 @@ if (top) {
       <span class="voce voce-backup">Progressi</span>
       <button type="button" data-a="salva">⬇ Salva backup</button>
       <button type="button" data-a="carica">⬆ Carica backup</button>
+      <button type="button" data-a="vecchi" title="Tieni solo le partite e gli errori da una data in poi">🗑 Togli errori vecchi</button>
       <button type="button" data-a="zero" hidden title="Cancella partite, errori e progressi da questo dispositivo">🗑 Ricomincia da zero</button>
       <input type="file" accept=".json,application/json" hidden>
     </div>`;
@@ -65,6 +66,7 @@ if (top) {
   btn.addEventListener('click', () => apri(menu.hidden));
   menu.querySelector('[data-a="salva"]').addEventListener('click', () => { apri(false); salvaBackup(); });
   menu.querySelector('[data-a="carica"]').addEventListener('click', () => { apri(false); input.click(); });
+  menu.querySelector('[data-a="vecchi"]').addEventListener('click', async () => { apri(false); (await import('./pulizia.js')).apriPulizia(); });
   // solo nell'app pubblicata: sul computer di casa i progressi stanno anche nel file del server
   const bz = menu.querySelector('[data-a="zero"]');
   bz.hidden = !pubblicata;
