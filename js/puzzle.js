@@ -167,7 +167,6 @@ async function inizia() {
 
 function rispondeLui() {
   const m = g.move(uci(x.m[passo++]));
-  suona('mossa');
   fase = 'gioca';
   mostra(true, m);
 }
@@ -237,7 +236,6 @@ async function gioca(t, da) {
     if (t !== turno) return;
     cg.setAutoShapes([]);
     mostra(false, g.move(u));
-    suona('mossa');
     await pausa(450);
     if (t !== turno) return;
   }

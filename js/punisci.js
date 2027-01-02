@@ -213,7 +213,6 @@ async function inizia() {
   await pausa(650);
   if (t !== turno) return;
   const m = giocaUci(g, x.sua);
-  suona('mossa');
   fase = 'gioca';
   mostra(true, m);
   anticipa();
@@ -252,7 +251,6 @@ async function mossa(da, a) {
     if (come !== 'buona') decidi(false);
     lampo('giallo');
     if (come === 'buona') {
-      suona('mossa');
       domanda('Buona, ma c\'è di più');
       scrivi('quasi', `${maiuscola(inParole(m))}: buona, ma c'è di più`, ['Resti in vantaggio, però puoi punirlo più forte. Riprova: non conta come errore.']);
     } else {
@@ -276,7 +274,6 @@ async function mossa(da, a) {
   await pausa(700);
   if (t !== turno) return;
   const r = giocaUci(g, linea[passo++]);
-  suona('mossa');
   fase = 'gioca';
   mostra(true, r);
 }
@@ -315,7 +312,6 @@ async function gioca(t) {
     cg.setAutoShapes([]);
     mostra(false, g.move(u));
     passo++;
-    suona('mossa');
     await pausa(450);
     if (t !== turno) return;
   }

@@ -1,25 +1,25 @@
 // Suoni delle mosse (come su chess.com / lichess): un "toc" per la mossa, uno più
-// pieno per la cattura. Sono generati dal browser, senza file audio.
+// pieno per la cattura (registrazioni in assets/suoni). Quelli del quiz li genera il browser.
 // Si accendono e spengono dal menu ⚙ (salvato nel browser).
 const CHIAVE = 'scacchi-stile-v1:suoni';
 export const suoniAttivi = () => localStorage.getItem(CHIAVE) !== 'off';
 export const impostaSuoni = (si) => localStorage.setItem(CHIAVE, si ? 'on' : 'off');
 
 let ctx = null;
-function colpo(freq, durata, volume, ritardo = 0) {
-  const t = ctx.currentTime + ritardo;
-  const n = Math.floor(ctx.sampleRate * durata);
-  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);   // rumore che si spegne in fretta
-  const src = ctx.createBufferSource();
-  src.buffer = buf;
-  const filtro = ctx.createBiquadFilter();
-  filtro.type = 'bandpass'; filtro.frequency.value = freq; filtro.Q.value = 1.6;
-  const g = ctx.createGain();
-  g.gain.value = volume;
-  src.connect(filtro).connect(g).connect(ctx.destination);
-  src.start(t);
+// registrazioni vere di legno ("Impact Sounds" di Kenney, kenney.nl, pubblico dominio CC0)
+const REGISTRATI = { mossa: { volume: 0.32 }, cattura: { volume: 0.4 } };
+for (const [nome, file] of [['mossa', 'mossa'], ['cattura', 'presa']]) {
+  REGISTRATI[nome].dati = fetch(new URL(`../assets/suoni/${file}.mp3`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  REGISTRATI[nome].dati.catch(() => {});
+}
+async function registrato(r) {
+  r.pronto ||= r.dati.then((d) => ctx.decodeAudioData(d));
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = await r.pronto;
+  src.playbackRate.value = 0.97 + Math.random() * 0.06;   // mai due colpi identici, come dal vero
+  g.gain.value = r.volume;
+  src.connect(g).connect(ctx.destination);
+  src.start();
 }
 
 // una nota breve (per i suoni del quiz)
@@ -42,8 +42,7 @@ export function suona(tipo) {
     if (tipo === 'giusto') { nota(660, 0.12, 0.18); nota(880, 0.18, 0.18, 0.09); }
     else if (tipo === 'festa') { [523, 659, 784, 1047].forEach((f, i) => nota(f, 0.22, 0.2, i * 0.09)); }
     else if (tipo === 'errore') { nota(196, 0.28, 0.22, 0, 'sawtooth'); nota(147, 0.3, 0.2, 0.12, 'sawtooth'); }
-    else if (tipo === 'cattura') { colpo(520, 0.11, 1.5); colpo(1400, 0.05, 0.5, 0.012); }
-    else colpo(900, 0.07, 1.1);
+    else registrato(REGISTRATI[tipo] || REGISTRATI.mossa).catch(() => {});
   } catch { /* niente audio: pazienza */ }
 }
 

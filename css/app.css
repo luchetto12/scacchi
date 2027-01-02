@@ -282,6 +282,12 @@ button.primario:hover { background: var(--verde-chiaro); }
    (il riquadro a destra cambia altezza) la pagina non si sposta di lato */
 html { scrollbar-gutter: stable; }
 
+/* quando sotto la scacchiera compaiono altri tasti il browser scorreva la pagina da solo, per tenere
+   fermo quello che sta più in basso: la pagina resta dove l'hai messa tu */
+html { overflow-anchor: none; }
+/* tra una posizione e l'altra i tasti spariscono un attimo: il loro posto resta */
+.blunder-azioni:empty { min-height: 50px; }
+
 /* titolo di sezione nell'elenco delle linee (es. Italiana: le tre parti) */
 .linee h4.parte { margin: .7rem 0 .2rem; padding: .3rem .5rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--testo-forte); background: var(--bg3); border-left: 3px solid var(--blu); border-radius: 3px; }
 
